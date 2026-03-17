@@ -1,0 +1,455 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Sidebar from "../../components/Sidebar";
+import Topbar from "../../components/Topbar";
+import "./MyCourses.css";
+
+const MyCourses = ({ user, onLogout }) => {
+  const navigate = useNavigate();
+  const [courses, setCourses] = useState([]);
+  const [quizHistory, setQuizHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const API_URL = (
+    import.meta.env.VITE_API_URL ||
+    import.meta.env.VITE_BACKEND_URL ||
+    'http://localhost:8000'
+  ).replace(/\/$/, '');
+
+  const getAuthToken = () => {
+    const directToken = localStorage.getItem('token') || localStorage.getItem('accessToken') || localStorage.getItem('authToken');
+    if (directToken) return directToken;
+
+    const storedUser = localStorage.getItem('user');
+    if (!storedUser) return "";
+
+    try {
+      const parsed = JSON.parse(storedUser);
+      return parsed?.token || parsed?.access || parsed?.accessToken || "";
+    } catch (err) {
+      console.error("MyCourses - Error parsing token from localStorage user:", err);
+      return "";
+    }
+  };
+
+  const token = useMemo(() => getAuthToken(), [user]);
+  const authSchemes = useMemo(() => (token ? [`Token ${token}`, `Bearer ${token}`] : [null]), [token]);
+
+  const username = useMemo(() => {
+    if (user?.username) return user.username;
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      try {
+        const parsed = JSON.parse(storedUser);
+        return parsed.username;
+      } catch (err) {
+        return "";
+      }
+    }
+    return "";
+  }, [user]);
+
+  useEffect(() => {
+    const loadMyCourses = async () => {
+      if (!username || username.trim() === '') {
+        setLoading(false);
+        setError("");
+        setNotice("User not found. Please login to view your courses.");
+        return;
+      }
+
+      setLoading(true);
+      setError("");
+      setNotice("");
+
+      try {
+        const response = await fetch(`${API_URL}/auth/api/my-courses/?username=${encodeURIComponent(username)}`);
+        const data = await response.json();
+
+        if (data.success) {
+          setCourses(data.courses || []);
+          if (!data.courses || data.courses.length === 0) {
+            setNotice("You have not enrolled in any courses yet.");
+          }
+        } else {
+          setError(data.error || "Failed to load courses.");
+        }
+      } catch (err) {
+        console.error("Failed to load my courses:", err);
+        setError("Unable to connect to the server.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadMyCourses();
+  }, [username, API_URL]);
+
+  useEffect(() => {
+    const loadQuizHistory = async () => {
+      if (!token) {
+        setHistoryLoading(false);
+        setHistoryError("Please login to view quiz history.");
+        return;
+      }
+
+      setHistoryLoading(true);
+      setHistoryError("");
+
+      try {
+        const fetchWithAuthFallback = async (url) => {
+          let lastResponse = null;
+          for (const authValue of authSchemes) {
+            const headers = {
+              'Content-Type': 'application/json',
+              ...(authValue ? { Authorization: authValue } : {}),
+            };
+            const response = await fetch(url, { headers });
+            lastResponse = response;
+            if (response.ok || (response.status !== 401 && response.status !== 403)) {
+              return response;
+            }
+          }
+          return lastResponse;
+        };
+
+        const historyResponse = await fetchWithAuthFallback(`${API_URL}/api/quizzes/history/`);
+
+        if (historyResponse.ok) {
+          const historyData = await historyResponse.json();
+          const historyList = Array.isArray(historyData)
+            ? historyData
+            : (historyData.history || historyData.results || []);
+          setQuizHistory(historyList);
+        } else {
+          setHistoryError("Failed to load quiz history.");
+        }
+      } catch (err) {
+        console.error("Failed to load quiz metadata/history:", err);
+        setHistoryError("Unable to load quiz history right now.");
+      } finally {
+        setHistoryLoading(false);
+      }
+    };
+
+    loadQuizHistory();
+  }, [API_URL, authSchemes, token]);
+
+  const handleStartQuiz = (course) => {
+    if (!course?.course_id) {
+      alert("Unable to open quiz for this course.");
+      return;
+    }
+    navigate(`/student/quiz/${course.course_id}`, {
+      state: {
+        courseTitle: course.title || "",
+        courseTopic: course.topic || "",
+        courseDescription: course.description || "",
+        courseRole: course.role || "",
+        courseDifficulty: course.difficulty || "",
+      },
+    });
+  };
+
+  const summary = useMemo(() => {
+    if (courses.length === 0) {
+      return { 
+        enrolled: 0, 
+        inProgress: 0, 
+        completed: 0, 
+        totalPracticeTasks: 0 
+      };
+    }
+    const enrolled = courses.filter((c) => c.status === "enrolled").length;
+    const inProgress = courses.filter((c) => c.status === "in_progress").length;
+    const completed = courses.filter((c) => c.status === "completed").length;
+    const totalPracticeTasks = courses.reduce((sum, c) => sum + (c.practice_tasks_completed || 0), 0);
+    
+    return { 
+      enrolled: courses.length, 
+      inProgress, 
+      completed,
+      totalPracticeTasks 
+    };
+  }, [courses]);
+
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case 'completed':
+        return <i className="fas fa-check-circle"></i>;
+      case 'in_progress':
+        return <i className="fas fa-spinner"></i>;
+      default:
+        return <i className="fas fa-bookmark"></i>;
+    }
+  };
+
+  const handleUnenroll = async (courseId, courseTitle) => {
+    if (!window.confirm(`Are you sure you want to unenroll from "${courseTitle}"?`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/auth/api/my-courses/${courseId}/unenroll/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username }),
+      });
+      const data = await response.json();
+      
+      if (data.success) {
+        setCourses(prev => prev.filter(c => c.course_id !== courseId));
+        alert('Successfully unenrolled from the course.');
+      } else {
+        alert(data.message || 'Failed to unenroll.');
+      }
+    } catch (err) {
+      console.error('Failed to unenroll:', err);
+      alert('Failed to unenroll. Please try again.');
+    }
+  };
+
+  return (
+    <div className="dashboard">
+      <Sidebar onLogout={onLogout} user={user} />
+      <main className="content">
+        <Topbar username={user?.name || user?.username || "Student"} onLogout={onLogout} />
+
+        <div className="my-courses-page">
+          <section className="my-courses-hero">
+            <div className="hero-content">
+              <div className="welcome-badge">
+                <span className="pulse-dot"></span>
+                Welcome back!
+              </div>
+              <h1 className="hero-title">
+                Continue Your Learning Journey <span className="rocket-emoji">🚀</span>
+              </h1>
+              <p className="hero-subtitle">
+                Track your progress, complete modules, and unlock new skills. 
+                Stay consistent and achieve your learning goals!
+              </p>
+              
+              <div className="stats-grid">
+                <div className="stat-card stat-enrolled">
+                  <div className="stat-icon">
+                    <i className="fas fa-book-open"></i>
+                  </div>
+                  <div className="stat-info">
+                    <span className="stat-value">{summary.enrolled}</span>
+                    <span className="stat-label">Courses Enrolled</span>
+                  </div>
+                </div>
+                
+                <div className="stat-card stat-progress">
+                  <div className="stat-icon">
+                    <i className="fas fa-spinner"></i>
+                  </div>
+                  <div className="stat-info">
+                    <span className="stat-value">{summary.inProgress}</span>
+                    <span className="stat-label">In Progress</span>
+                  </div>
+                </div>
+                
+                <div className="stat-card stat-completed">
+                  <div className="stat-icon">
+                    <i className="fas fa-trophy"></i>
+                  </div>
+                  <div className="stat-info">
+                    <span className="stat-value">{summary.completed}</span>
+                    <span className="stat-label">Completed</span>
+                  </div>
+                </div>
+                
+                <div className="stat-card stat-tasks">
+                  <div className="stat-icon">
+                    <i className="fas fa-code"></i>
+                  </div>
+                  <div className="stat-info">
+                    <span className="stat-value">{summary.totalPracticeTasks}</span>
+                    <span className="stat-label">Practice Tasks</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {loading && (
+            <div className="my-courses-loading">
+              <div className="loading-spinner"></div>
+              <p>Loading your courses...</p>
+            </div>
+          )}
+          
+          {error && (
+            <div className="my-courses-error">
+              <i className="fas fa-exclamation-circle"></i> {error}
+            </div>
+          )}
+
+          {notice && notice.includes('User not found') && (
+            <div className="my-courses-notice">
+              <i className="fas fa-user-slash"></i>
+              {notice}
+              <button className="btn-browse" onClick={() => navigate('/login')}>
+                Login
+              </button>
+            </div>
+          )}
+          
+          {notice && !notice.includes('User not found') && (
+            <div className="my-courses-notice">
+              <i className="fas fa-info-circle"></i>
+              You have not enrolled in any courses yet.<br />
+              Start your learning journey!
+              <button className="btn-browse" onClick={() => navigate("/student/courses")}> 
+                Browse Courses
+              </button>
+            </div>
+          )}
+
+          {!loading && (
+            <section className="quiz-history-section">
+              <div className="section-header-row">
+                <h2 className="section-title">
+                  <i className="fas fa-history"></i>
+                  Quiz History
+                </h2>
+                <button
+                  className="btn-history-page"
+                  onClick={() => navigate('/student/quiz-history')}
+                >
+                  View All History
+                </button>
+              </div>
+
+              {historyLoading && (
+                <div className="quiz-history-state">Loading quiz history...</div>
+              )}
+
+              {!historyLoading && historyError && (
+                <div className="quiz-history-state">{historyError}</div>
+              )}
+
+              {!historyLoading && !historyError && quizHistory.length === 0 && (
+                <div className="quiz-history-state">No quiz taken yet</div>
+              )}
+
+              {!historyLoading && !historyError && quizHistory.length > 0 && (
+                <div className="quiz-history-state">
+                  You have {quizHistory.length} quiz attempt{quizHistory.length > 1 ? 's' : ''}. Click <strong>View All History</strong> to see details.
+                </div>
+              )}
+            </section>
+          )}
+
+          {!loading && courses.length > 0 && (
+            <section className="courses-section">
+              <h2 className="section-title">
+                <i className="fas fa-graduation-cap"></i>
+                Your Enrolled Courses
+              </h2>
+              
+              <div className="my-courses-grid">
+                {courses.map((course) => (
+                  <article key={course.id} className="my-course-card">
+                    <div className="card-header">
+                      <div className="course-role">{course.role}</div>
+                      <span className={`status-badge status-${course.status}`}>
+                        {getStatusIcon(course.status)}
+                        <span>{course.status.replace("_", " ")}</span>
+                      </span>
+                    </div>
+                    
+                    <h3 className="course-title">{course.title}</h3>
+                    <p className="course-description">{course.description}</p>
+                    
+                    <div className="course-meta">
+                      <span className="meta-item">
+                        <i className="fas fa-folder"></i> {course.topic}
+                      </span>
+                      <span className="meta-item">
+                        <i className="fas fa-video"></i> {course.lesson_count} lessons
+                      </span>
+                      <span className="meta-item">
+                        <i className="fas fa-clock"></i> {course.duration_hours} hrs
+                      </span>
+                    </div>
+                    
+                    <div className="progress-section">
+                      <div className="progress-header">
+                        <span className="progress-label-text">Progress</span>
+                        <span className="progress-percentage">{course.progress_percent}%</span>
+                      </div>
+                      <div className="progress-track">
+                        <div 
+                          className="progress-fill" 
+                          style={{ width: `${course.progress_percent}%` }}
+                        ></div>
+                      </div>
+                      {course.last_lesson && (
+                        <p className="last-lesson">
+                          <i className="fas fa-history"></i> Last: {course.last_lesson}
+                        </p>
+                      )}
+                    </div>
+                    
+                    <div className="card-actions">
+                      <button 
+                        className="btn-action btn-primary"
+                        onClick={() => navigate(`/student/course/${course.course_id}/learn`)}
+                      >
+                        <i className="fas fa-play"></i>
+                        {course.progress_percent > 0 ? (
+                          <span className="btn-label-start">Continue<br />Learning</span>
+                        ) : (
+                          <span className="btn-label-start">Start<br />Learning</span>
+                        )}
+                      </button>
+                      
+                      <button 
+                        className="btn-action btn-secondary"
+                        onClick={() => handleStartQuiz(course)}
+                        title="Start quiz"
+                      >
+                        <i className="fas fa-pencil-alt"></i>
+                        <span>{course.progress_percent > 0 ? 'Resume Quiz' : 'Take Quiz'}</span>
+                      </button>
+                      
+                      <button 
+                        className="btn-action btn-outline"
+                        onClick={() => navigate(`/student/assessment/${course.course_id}`)}
+                        title="Take Assessment Test"
+                      >
+                        <i className="fas fa-clipboard-check"></i>
+                        <span className="btn-label-assessment">Assessment</span>
+                      </button>
+                    </div>
+                    
+                    {course.progress_percent === 0 && (
+                      <button 
+                        className="btn-unenroll"
+                        onClick={() => handleUnenroll(course.course_id, course.title)}
+                      >
+                        <i className="fas fa-times-circle"></i>
+                        <span>Unenroll</span>
+                      </button>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default MyCourses;

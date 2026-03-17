@@ -1,0 +1,641 @@
+/* ============================================================================
+   STREAK TRACKER - MODERN DARK THEME PROFESSIONAL DASHBOARD
+   ============================================================================ */
+
+.streak-tracker {
+  width: 100%;
+  background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 100%);
+  color: #e8eef5;
+  padding: 2rem 1rem;
+  border-radius: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ============================================================================
+   HEADER SECTION
+   ============================================================================ */
+
+.streak-header {
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 1.5rem;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.tracker-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin: 0;
+  color: #f0f6ff;
+}
+
+.flame-icon {
+  color: #ff6b6b;
+  filter: drop-shadow(0 0 8px rgba(255, 107, 107, 0.3));
+}
+
+.tracker-subtitle {
+  font-size: 0.95rem;
+  color: #a8b5c9;
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================================================
+   METRICS CONTAINER & CARDS
+   ============================================================================ */
+
+.metrics-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.metric-card {
+  background: linear-gradient(135deg, #1a1f2e 0%, #16192d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 1.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.metric-card:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: translateY(-4px);
+}
+
+/* Card Type Variants */
+.metric-card.current-streak {
+  border-left: 3px solid #ff6b6b;
+}
+
+.metric-card.current-streak .metric-icon {
+  color: #ff6b6b;
+  text-shadow: 0 0 12px rgba(255, 107, 107, 0.2);
+}
+
+.metric-card.current-streak .metric-accent {
+  background: linear-gradient(135deg, #ff6b6b, #ff4757);
+}
+
+.metric-card.max-streak {
+  border-left: 3px solid #ffa502;
+}
+
+.metric-card.max-streak .metric-icon {
+  color: #ffa502;
+  text-shadow: 0 0 12px rgba(255, 165, 2, 0.2);
+}
+
+.metric-card.max-streak .metric-accent {
+  background: linear-gradient(135deg, #ffa502, #ff7f00);
+}
+
+.metric-card.total-days {
+  border-left: 3px solid #27ae60;
+}
+
+.metric-card.total-days .metric-icon {
+  color: #27ae60;
+  text-shadow: 0 0 12px rgba(39, 174, 96, 0.2);
+}
+
+.metric-card.total-days .metric-accent {
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+}
+
+/* Metric Icon */
+.metric-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.metric-card:hover .metric-icon {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Metric Content */
+.metric-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #7a8a9f;
+}
+
+.metric-value {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #f0f6ff;
+  line-height: 1;
+}
+
+.metric-unit {
+  font-size: 0.8rem;
+  color: #a8b5c9;
+  font-weight: 500;
+}
+
+/* Accent Bar */
+.metric-accent {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  opacity: 0.6;
+}
+
+/* ============================================================================
+   CALENDAR HEADER & LEGEND
+   ============================================================================ */
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding: 0 0.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.calendar-header-icon {
+  color: #ff6b6b;
+  filter: drop-shadow(0 0 6px rgba(255, 107, 107, 0.2));
+}
+
+.calendar-year {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  color: #f0f6ff;
+  letter-spacing: -0.5px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.legend {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #a8b5c9;
+}
+
+.legend-color {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.legend-color.completed {
+  background: linear-gradient(135deg, #ff6b6b, #ff4757);
+  border: none;
+  box-shadow: 0 0 8px rgba(255, 107, 107, 0.3);
+}
+
+.legend-color.empty {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ============================================================================
+   YEAR CALENDAR GRID
+   ============================================================================ */
+
+.year-calendar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.month-card {
+  background: linear-gradient(135deg, #1a1f2e 0%, #16192d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.month-card:hover {
+  border-color: rgba(255, 107, 107, 0.2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 107, 107, 0.1);
+  transform: translateY(-3px);
+}
+
+.month-card.selected {
+  border-color: rgba(255, 107, 107, 0.4);
+  background: linear-gradient(135deg, #1f222d 0%, #1a1f2e 100%);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 107, 107, 0.15);
+}
+
+/* Month Header */
+.month-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.month-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #f0f6ff;
+}
+
+/* Weekdays Header */
+.weekdays-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.3rem;
+  margin-bottom: 0.5rem;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #7a8a9f;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 0.3rem 0;
+}
+
+/* Calendar Grid */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.3rem;
+}
+
+.day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #a8b5c9;
+  cursor: default;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.day.empty {
+  background: transparent;
+  border: none;
+  cursor: default;
+}
+
+.day.completed {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.25);
+}
+
+.day.completed.connected {
+  border-left: 3px solid rgba(255, 255, 255, 0.4);
+  border-right: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.day:hover:not(.empty) {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  transform: scale(1.05);
+}
+
+.day.completed:hover {
+  box-shadow: 0 6px 16px rgba(255, 107, 107, 0.35);
+  transform: scale(1.08);
+}
+
+/* Tooltip */
+.tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.9);
+  color: #f0f6ff;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  z-index: 100;
+  margin-bottom: 0.5rem;
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  pointer-events: none;
+  animation: tooltipFadeIn 0.2s ease;
+}
+
+.tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid rgba(0, 0, 0, 0.9);
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* ============================================================================
+   STATS FOOTER
+   ============================================================================ */
+
+.stats-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  margin-top: 2rem;
+}
+
+.footer-stat {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #7a8a9f;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #f0f6ff;
+  letter-spacing: -0.5px;
+}
+
+.footer-divider {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.1), transparent);
+}
+
+/* ============================================================================
+   RESPONSIVE DESIGN
+   ============================================================================ */
+
+@media (max-width: 1200px) {
+  .metrics-container {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .year-calendar {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .month-card {
+    padding: 0.9rem;
+  }
+
+  .calendar-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .legend {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .streak-tracker {
+    padding: 1.5rem 1rem;
+  }
+
+  .tracker-title {
+    font-size: 1.5rem;
+  }
+
+  .metrics-container {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .metric-card {
+    padding: 1.25rem;
+  }
+
+  .metric-value {
+    font-size: 1.75rem;
+  }
+
+  .year-calendar {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .month-card {
+    padding: 0.75rem;
+  }
+
+  .calendar-year {
+    font-size: 1.25rem;
+  }
+
+  .stats-footer {
+    gap: 1rem;
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  .footer-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .streak-tracker {
+    padding: 1rem;
+  }
+
+  .tracker-title {
+    font-size: 1.25rem;
+  }
+
+  .tracker-subtitle {
+    font-size: 0.85rem;
+  }
+
+  .metric-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1rem;
+  }
+
+  .metric-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .metric-value {
+    font-size: 1.5rem;
+  }
+
+  .year-calendar {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .day {
+    font-size: 0.65rem;
+  }
+
+  .day.completed {
+    font-weight: 600;
+  }
+
+  .calendar-header {
+    gap: 0.75rem;
+  }
+
+  .legend {
+    gap: 1rem;
+  }
+}
+
+/* ============================================================================
+   ANIMATIONS & TRANSITIONS
+   ============================================================================ */
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.metric-card,
+.month-card {
+  animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ============================================================================
+   SCROLL BAR STYLING
+   ============================================================================ */
+
+.year-calendar::-webkit-scrollbar {
+  height: 8px;
+}
+
+.year-calendar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.year-calendar::-webkit-scrollbar-thumb {
+  background: rgba(255, 107, 107, 0.3);
+  border-radius: 4px;
+}
+
+.year-calendar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 107, 107, 0.5);
+}
+
+/* ============================================================================
+   PRINT STYLES
+   ============================================================================ */
+
+@media print {
+  .streak-tracker {
+    background: white;
+    color: black;
+    box-shadow: none;
+  }
+
+  .metric-card {
+    page-break-inside: avoid;
+  }
+
+  .month-card {
+    page-break-inside: avoid;
+  }
+}

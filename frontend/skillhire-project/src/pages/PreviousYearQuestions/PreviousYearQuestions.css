@@ -1,0 +1,502 @@
+:root {
+  --pyq-ink: #0f172a;
+  --pyq-ink-soft: #334155;
+  --pyq-mist: #eef2ff;
+  --pyq-sky: #e0f2fe;
+  --pyq-lilac: #e9d5ff;
+  --pyq-accent: #2563eb;
+  --pyq-accent-strong: #1d4ed8;
+  --pyq-warm: #fef3c7;
+  --pyq-border: #e2e8f0;
+}
+
+.pyq-page {
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  color: var(--pyq-ink);
+  padding: 2rem;
+  background: radial-gradient(circle at top left, var(--pyq-mist) 0%, #ffffff 55%),
+    radial-gradient(circle at 20% 20%, var(--pyq-sky) 0%, transparent 40%),
+    radial-gradient(circle at 80% 10%, var(--pyq-lilac) 0%, transparent 45%);
+  min-height: 100vh;
+}
+
+.pyq-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+  gap: 2rem;
+  align-items: start;
+  margin-bottom: 2rem;
+}
+
+.pyq-hero-text h1 {
+  font-size: clamp(2rem, 2.5vw, 2.75rem);
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.pyq-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--pyq-accent);
+  margin-bottom: 0.75rem;
+}
+
+.pyq-subtitle {
+  color: var(--pyq-ink-soft);
+  line-height: 1.7;
+  font-size: 1rem;
+}
+
+.pyq-hero-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.pyq-primary,
+.pyq-secondary {
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pyq-primary {
+  background: linear-gradient(135deg, var(--pyq-accent), var(--pyq-accent-strong));
+  color: #fff;
+  box-shadow: 0 12px 20px rgba(37, 99, 235, 0.25);
+}
+
+.pyq-primary:hover {
+  transform: translateY(-2px);
+}
+
+.pyq-secondary {
+  background: #ffffff;
+  border: 1px solid var(--pyq-border);
+  color: var(--pyq-ink-soft);
+}
+
+.pyq-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.12);
+}
+
+.pyq-primary:disabled,
+.pyq-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.pyq-hero-card {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 1.5rem;
+  border: 1px solid var(--pyq-border);
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+}
+
+.pyq-hero-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.pyq-hero-card ul {
+  margin: 0;
+  padding-left: 1rem;
+  color: var(--pyq-ink-soft);
+  line-height: 1.6;
+}
+
+.pyq-company-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.pyq-company-chip {
+  border: 1px solid var(--pyq-border);
+  background: #ffffff;
+  color: var(--pyq-ink-soft);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pyq-company-chip.active {
+  background: var(--pyq-accent);
+  border-color: var(--pyq-accent);
+  color: #ffffff;
+}
+
+.pyq-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  padding: 1.5rem;
+  background: #ffffff;
+  border: 1px solid var(--pyq-border);
+  border-radius: 20px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pyq-ink-soft);
+}
+
+.filter-group select,
+.filter-group input {
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--pyq-border);
+  font-size: 0.9rem;
+  color: var(--pyq-ink);
+}
+
+.filter-group.search {
+  grid-column: span 2;
+}
+
+.pyq-notice,
+.pyq-error {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+.pyq-notice {
+  background: var(--pyq-warm);
+  border: 1px solid #fcd34d;
+}
+
+.pyq-error {
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+
+.pyq-toast {
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.pyq-summary-row {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.pyq-summary-card {
+  background: #ffffff;
+  border: 1px solid var(--pyq-border);
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pyq-summary-card strong {
+  font-size: 1.1rem;
+  color: var(--pyq-accent-strong);
+}
+
+.pyq-summary-card span {
+  color: var(--pyq-ink-soft);
+  font-size: 0.82rem;
+}
+
+.pyq-summary-actions {
+  min-width: 260px;
+}
+
+.pyq-summary-actions label {
+  font-size: 0.78rem;
+  color: var(--pyq-ink-soft);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.pyq-summary-actions select {
+  margin-top: 0.35rem;
+  border-radius: 10px;
+  border: 1px solid var(--pyq-border);
+  padding: 0.5rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.pyq-summary-btn {
+  margin-top: 0.6rem;
+  width: 100%;
+  font-size: 0.8rem;
+  padding: 0.55rem 0.8rem;
+}
+
+.pyq-grid {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.pyq-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 1.5rem;
+  border: 1px solid var(--pyq-border);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pyq-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.pyq-card-company {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  color: var(--pyq-accent);
+  margin-bottom: 0.3rem;
+}
+
+.pyq-card-question {
+  color: var(--pyq-ink-soft);
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.pyq-card-meta {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--pyq-ink-soft);
+  flex-wrap: wrap;
+}
+
+.pyq-platforms {
+  font-size: 0.77rem;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  width: fit-content;
+}
+
+.pyq-card-tags {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pyq-chip {
+  background: var(--pyq-mist);
+  color: var(--pyq-accent-strong);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.pyq-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--pyq-ink-soft);
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.pyq-tag {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+}
+
+.difficulty-beginner {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.difficulty-intermediate {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.difficulty-hard {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.difficulty-expert {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.pyq-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 9999;
+}
+
+.pyq-modal-content {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 2rem;
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 30px 60px rgba(15, 23, 42, 0.25);
+}
+
+.pyq-modal-content header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  border-bottom: 1px solid var(--pyq-border);
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.pyq-modal-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  color: var(--pyq-accent);
+  margin-bottom: 0.25rem;
+}
+
+.pyq-modal-meta {
+  font-size: 0.85rem;
+  color: var(--pyq-ink-soft);
+}
+
+.pyq-timer {
+  background: var(--pyq-mist);
+  border-radius: 16px;
+  padding: 0.6rem 1rem;
+  text-align: center;
+}
+
+.pyq-timer strong {
+  display: block;
+  font-size: 1.2rem;
+}
+
+.pyq-modal-question h3 {
+  margin-bottom: 0.5rem;
+}
+
+.pyq-modal-question p {
+  color: var(--pyq-ink-soft);
+  line-height: 1.6;
+}
+
+.pyq-modal-answer {
+  margin-top: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pyq-modal-answer textarea {
+  border-radius: 16px;
+  border: 1px solid var(--pyq-border);
+  padding: 0.9rem 1rem;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+}
+
+.pyq-status {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--pyq-mist);
+  color: var(--pyq-ink);
+}
+
+.pyq-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.pyq-loading,
+.pyq-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--pyq-ink-soft);
+}
+
+@media (max-width: 980px) {
+  .pyq-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-group.search {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .pyq-page {
+    padding: 1.5rem 1rem;
+  }
+
+  .pyq-hero-actions {
+    flex-direction: column;
+  }
+
+  .pyq-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pyq-modal-content {
+    padding: 1.5rem;
+  }
+
+  .pyq-modal-content header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

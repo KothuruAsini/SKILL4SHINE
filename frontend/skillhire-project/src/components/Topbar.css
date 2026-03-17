@@ -1,0 +1,227 @@
+
+/* 
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  margin-bottom: 20px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.greeting {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.username {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2563eb;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.icon-btn {
+  position: relative;
+  background: #f3f4f6;
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.icon-btn:hover {
+  background: #e0e7ff;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 14px;
+  height: 14px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: bold;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-pic img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  border: 2px solid #2563eb;
+} */
+
+.topbar {
+  height: 56px;
+  padding: 0 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 0;
+  left: 80px;
+  right: 0;
+  z-index: 999;
+  transition: left 0.3s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.topbar.sidebar-expanded {
+  left: 280px;
+}
+
+body.sidebar-expanded .topbar {
+  left: 280px;
+}
+
+/* Ensure content starts below fixed topbar */
+.topbar + .dashboard-body {
+  padding-top: 56px;
+}
+
+.topbar h2 {
+  font-size: 16px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.topbar h2 span {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar-actions svg {
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+  color: #6b7280;
+  width: 20px;
+  height: 20px;
+}
+
+.topbar-actions svg:hover {
+  color: #2563eb;
+  transform: scale(1.1);
+}
+
+.profile-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.profile-icon {
+  cursor: pointer;
+  color: #374151;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.profile-icon:hover {
+  color: #2563eb;
+  transform: scale(1.1);
+}
+
+/* DROPDOWN */
+.profile-dropdown {
+  position: absolute;
+  top: 44px;
+  right: -10px;
+  width: 220px;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  padding: 12px;
+  z-index: 1001;
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.profile-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.profile-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-role {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 10px 0;
+}
+
+.dropdown-item {
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.dropdown-item:hover {
+  background: #f3f4f6;
+}
+
+.logout {
+  color: #dc2626;
+}
+
+.logout:hover {
+  background: #fee2e2;
+}
+
+

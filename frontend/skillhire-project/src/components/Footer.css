@@ -1,0 +1,370 @@
+/* Footer Styling */
+
+.footer-container {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #e2e8f0;
+  margin-top: 60px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Footer Wrapper */
+.footer-wrapper {
+  padding: 80px 60px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Footer Content Grid */
+.footer-content {
+  display: grid;
+  grid-template-columns: 1.8fr 1.2fr 1.2fr 1.2fr 1.4fr;
+  gap: 80px;
+  margin-bottom: 0;
+  max-width: 2000px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Footer Section */
+.footer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-right: 20px;
+}
+
+/* Brand Section */
+.footer-brand {
+  gap: 12px;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.footer-logo:hover {
+  transform: translateY(-2px);
+}
+
+.footer-logo .logo-symbol {
+  color: #3b82f6;
+  display: flex;
+  align-items: center;
+  font-size: 1.5rem;
+}
+
+.footer-logo .logo-name {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+}
+
+.footer-description {
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: #cbd5e1;
+  margin-top: 12px;
+  max-width: 280px;
+}
+
+/* Footer Title */
+.footer-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(59, 130, 246, 0.3);
+}
+
+/* Footer Links */
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.footer-links li {
+  transition: transform 0.2s ease;
+}
+
+.footer-links li:hover {
+  transform: translateX(4px);
+}
+
+.footer-links a {
+  text-decoration: none;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+  font-weight: 500;
+}
+
+.footer-links a:hover {
+  color: #3b82f6;
+}
+
+/* Contact Section */
+.footer-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+.contact-item:hover {
+  color: #3b82f6;
+  transform: translateX(4px);
+}
+
+.contact-item svg {
+  color: #3b82f6;
+  flex-shrink: 0;
+}
+
+/* Divider Wrapper */
+.footer-divider-wrapper {
+  padding: 0 60px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Divider */
+.footer-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  margin: 0;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Footer Bottom Wrapper */
+.footer-bottom-wrapper {
+  padding: 50px 60px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Footer Bottom */
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 40px;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+.footer-copyright {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  flex: 1;
+}
+
+.footer-copyright p {
+  margin: 0;
+}
+
+/* Social Links */
+.footer-social {
+  display: flex;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.social-link {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1.5px solid rgba(59, 130, 246, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3b82f6;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.social-link:hover {
+  background: #3b82f6;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+}
+
+.social-link:active {
+  transform: scale(0.95);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .footer-wrapper {
+    padding: 70px 50px;
+  }
+
+  .footer-divider-wrapper {
+    padding: 0 50px;
+  }
+
+  .footer-bottom-wrapper {
+    padding: 40px 50px;
+  }
+
+  .footer-content {
+    grid-template-columns: 1.5fr 1.2fr 1.2fr 1.3fr;
+    gap: 60px;
+    max-width: 100%;
+  }
+
+  .footer-section:nth-child(2) {
+    grid-column: 2;
+  }
+  
+  .footer-section:nth-child(5) {
+    grid-column: 3 / 5;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-wrapper {
+    padding: 50px 30px;
+  }
+
+  .footer-divider-wrapper {
+    padding: 0 30px;
+  }
+
+  .footer-bottom-wrapper {
+    padding: 30px;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    max-width: 100%;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer-section {
+    padding-right: 0;
+  }
+
+  .footer-divider {
+    margin: 0;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+    gap: 24px;
+  }
+
+  .footer-social {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-wrapper {
+    padding: 40px 20px;
+  }
+
+  .footer-divider-wrapper {
+    padding: 0 20px;
+  }
+
+  .footer-bottom-wrapper {
+    padding: 20px;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer-brand {
+    grid-column: 1;
+  }
+
+  .footer-section {
+    gap: 12px;
+  }
+
+  .footer-title {
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+
+  .footer-description {
+    font-size: 0.9rem;
+    max-width: 100%;
+  }
+
+  .footer-links a {
+    font-size: 0.85rem;
+  }
+
+  .contact-item {
+    font-size: 0.85rem;
+  }
+
+  .footer-copyright p {
+    font-size: 0.8rem;
+  }
+
+  .footer-divider {
+    margin: 0;
+  }
+}
+
+/* Dark Mode - Additional Enhancements */
+.footer-container {
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Hover animations */
+.footer-links a::before {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  background-color: #3b82f6;
+  transition: width 0.3s ease;
+}
+
+.footer-links li {
+  position: relative;
+}

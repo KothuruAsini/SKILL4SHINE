@@ -1,0 +1,1985 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import Sidebar from '../../components/Sidebar';
+import Topbar from '../../components/Topbar';
+import './CourseLearning.css';
+
+const CourseLearning = ({ user, onLogout }) => {
+  const { courseId } = useParams();
+  const navigate = useNavigate();
+  
+  const [course, setCourse] = useState(null);
+  const [lessons, setLessons] = useState([]);
+  const [currentLesson, setCurrentLesson] = useState(null);
+  const [resources, setResources] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [timer, setTimer] = useState(300); // 5 minutes in seconds
+  const [timerActive, setTimerActive] = useState(false);
+  const [canComplete, setCanComplete] = useState(false);
+  const [completing, setCompleting] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
+  const username = useMemo(() => {
+    if (user?.username) return user.username;
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      try {
+        const parsed = JSON.parse(storedUser);
+        return parsed.username;
+      } catch (err) {
+        return '';
+      }
+    }
+    return '';
+  }, [user]);
+
+  // Load course lessons
+  useEffect(() => {
+    const loadLessons = async () => {
+      if (!username || !courseId) return;
+      
+      setLoading(true);
+      setError('');
+      
+      try {
+        const response = await fetch(
+          `${API_URL}/auth/api/courses/${courseId}/lessons/?username=${encodeURIComponent(username)}`
+        );
+        const data = await response.json();
+        
+        if (data.success) {
+          setCourse(data.course);
+          setLessons(data.lessons || []);
+          
+          // Set the first unlocked lesson as current
+          const firstUnlocked = data.lessons.find(l => !l.is_locked && !l.is_completed) || data.lessons[0];
+          if (firstUnlocked) {
+            setCurrentLesson(firstUnlocked);
+          }
+        } else {
+          setError(data.error || 'Failed to load lessons');
+        }
+      } catch (err) {
+        console.error('Failed to load lessons:', err);
+        setError('Unable to connect to the server');
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    loadLessons();
+  }, [courseId, username, API_URL]);
+
+  // Load resources for current lesson
+  useEffect(() => {
+    const loadResources = async () => {
+      if (!currentLesson) return;
+      
+      try {
+        const response = await fetch(
+          `${API_URL}/auth/api/lessons/${currentLesson.id}/resources/`
+        );
+        const data = await response.json();
+        
+        if (data.success) {
+          setResources(data.resources || []);
+        }
+      } catch (err) {
+        console.error('Failed to load resources:', err);
+      }
+    };
+    
+    loadResources();
+  }, [currentLesson, API_URL]);
+
+  // Timer countdown effect
+  useEffect(() => {
+    if (!currentLesson) return;
+    
+    // Reset timer when lesson changes
+    if (currentLesson.is_completed) {
+      setTimer(0);
+      setCanComplete(true);
+      setTimerActive(false);
+    } else {
+      setTimer(currentLesson.duration_minutes * 60);
+      setCanComplete(false);
+      setTimerActive(true);
+    }
+  }, [currentLesson]);
+
+  useEffect(() => {
+    if (!timerActive || timer <= 0) {
+      if (timer === 0) {
+        setCanComplete(true);
+        setTimerActive(false);
+      }
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setTimer(prev => {
+        if (prev <= 1) {
+          setCanComplete(true);
+          setTimerActive(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [timerActive, timer]);
+
+  // Format time display
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Handle lesson selection
+  const handleLessonClick = (lesson) => {
+    if (lesson.is_locked && !lesson.is_completed) {
+      alert('Complete previous lessons to unlock this one');
+      return;
+    }
+    setCurrentLesson(lesson);
+  };
+
+  // Handle lesson completion
+  const handleCompleteLesson = async () => {
+    if (!canComplete || completing || !currentLesson) return;
+    
+    setCompleting(true);
+    
+    try {
+      const response = await fetch(
+        `${API_URL}/auth/api/lessons/${currentLesson.id}/complete/`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            username,
+            time_spent_seconds: currentLesson.duration_minutes * 60,
+          }),
+        }
+      );
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        // Update lessons list
+        setLessons(prev => prev.map(l => {
+          if (l.id === currentLesson.id) {
+            return { ...l, is_completed: true };
+          }
+          // Unlock next lesson
+          if (l.order_index === currentLesson.order_index + 1) {
+            return { ...l, is_locked: false };
+          }
+          return l;
+        }));
+        
+        // Move to next lesson if available
+        if (data.next_lesson) {
+          const nextLesson = lessons.find(l => l.id === data.next_lesson.id);
+          if (nextLesson) {
+            setTimeout(() => {
+              setCurrentLesson({ ...nextLesson, is_locked: false });
+            }, 1000);
+          }
+        }
+        
+        alert('Lesson completed! Great job!');
+      } else {
+        alert(data.message || 'Failed to complete lesson');
+      }
+    } catch (err) {
+      console.error('Failed to complete lesson:', err);
+      alert('Failed to complete lesson. Please try again.');
+    } finally {
+      setCompleting(false);
+    }
+  };
+
+  // Handle next lesson
+  const handleNextLesson = () => {
+    const nextLesson = lessons.find(
+      l => l.order_index === currentLesson.order_index + 1 && !l.is_locked
+    );
+    if (nextLesson) {
+      setCurrentLesson(nextLesson);
+    }
+  };
+
+  // Calculate progress percentage
+  const progressPercent = useMemo(() => {
+    if (lessons.length === 0) return 0;
+    const completed = lessons.filter(l => l.is_completed).length;
+    return Math.round((completed / lessons.length) * 100);
+  }, [lessons]);
+
+  // Get lesson content based on course and lesson index
+  const getLessonContent = (lesson) => {
+    const lessonContents = {
+      // Data Structures Lessons
+      'arrays-fundamentals': {
+        content: `Arrays are fundamental data structures that store elements in contiguous memory locations. Each element can be accessed directly by its index, making random access O(1). Arrays are zero-indexed in most programming languages, meaning the first element is at position 0.
+
+Key characteristics:
+- Fixed size (static arrays) or dynamic size (dynamic arrays like ArrayList, Python lists)
+- Elements must be of the same type (in typed languages)
+- Cache-friendly due to memory locality
+- Insertion and deletion at the end are O(1) amortized, but O(n) in the middle`,
+        examples: `1. Daily Temperature Tracker: Store hourly temperatures for a day
+2. Student Grades: Store test scores for a class
+3. Shopping Cart: Store items added to cart
+4. Chess Board: Represent board as 8x8 array
+5. Pixel Data: Store RGB values for image processing`,
+        code_snippet: `// Dynamic Array Example (JavaScript)
+const fruits = ['apple', 'banana', 'orange'];
+
+// Access - O(1)
+console.log(fruits[1]); // 'banana'
+
+// Add to end - O(1) amortized
+fruits.push('mango');
+
+// Remove from end - O(1)
+fruits.pop();
+
+// Insert at middle - O(n)
+fruits.splice(1, 0, 'grape');
+
+// Search - O(n)
+const index = fruits.indexOf('orange');`,
+        practice_task: `Create a function that finds the maximum product of two integers in an array.
+
+Example:
+Input: [3, 5, 2, 7, 4]
+Output: 35 (5 * 7)
+
+Constraints:
+- Array length >= 2
+- Numbers can be negative
+- Return the maximum product`
+      },
+      'linked-lists': {
+        content: `A linked list is a linear data structure where elements are stored in nodes, and each node points to the next node. Unlike arrays, linked lists don't require contiguous memory allocation.
+
+Types of Linked Lists:
+1. Singly Linked List: Each node points to next node only
+2. Doubly Linked List: Nodes point to both next and previous
+3. Circular Linked List: Last node points back to first
+
+Time Complexities:
+- Access: O(n)
+- Search: O(n)
+- Insertion at beginning: O(1)
+- Insertion at end: O(1) with tail pointer
+- Deletion: O(1) if we have reference to node`,
+        examples: `1. Music Playlist: Next/previous song navigation
+2. Browser History: Forward/back navigation
+3. Undo Functionality: Stack implementation with linked list
+4. Image Viewer: Next/previous image navigation
+5. Train Coaches: Each coach connected to next`,
+        code_snippet: `class Node {
+  constructor(data) {
+    this.data = data;
+    this.next = null;
+  }
+}
+
+class LinkedList {
+  constructor() {
+    this.head = null;
+    this.tail = null;
+  }
+  
+  addToEnd(data) {
+    const newNode = new Node(data);
+    if (!this.head) {
+      this.head = newNode;
+      this.tail = newNode;
+      return;
+    }
+    this.tail.next = newNode;
+    this.tail = newNode;
+  }
+  
+  print() {
+    let current = this.head;
+    while (current) {
+      console.log(current.data);
+      current = current.next;
+    }
+  }
+}
+
+// Usage
+const list = new LinkedList();
+list.addToEnd(1);
+list.addToEnd(2);
+list.addToEnd(3);
+list.print();`,
+        practice_task: `Write a function to detect if a linked list has a cycle (loop).
+
+Example:
+Input: 1->2->3->4->2 (points back to node 2)
+Output: true
+
+Requirements:
+- Use Floyd's cycle detection algorithm (tortoise and hare)
+- Return the node where cycle begins if cycle exists`
+      },
+      'stacks-queues': {
+        content: `Stacks and queues are abstract data types that restrict how elements are added and removed.
+
+Stack (LIFO - Last In First Out):
+- Push: Add to top
+- Pop: Remove from top
+- Peek/Top: View top element
+- Applications: Function calls, undo operations, expression evaluation
+
+Queue (FIFO - First In First Out):
+- Enqueue: Add to rear
+- Dequeue: Remove from front
+- Front: View front element
+- Applications: Print queue, task scheduling, BFS traversal`,
+        examples: `Stack Examples:
+1. Browser Back Button: Most recent pages first
+2. Undo in Text Editor: Last action undone first
+3. Call Stack: Function calls in programming
+4. Expression Evaluation: 2+3*4 parsing
+
+Queue Examples:
+1. Ticket Counter: First person served first
+2. CPU Scheduling: Processes waiting for CPU
+3. Message Queues: Async communication
+4. Breadth-First Search: Level order traversal`,
+        code_snippet: `// Stack Implementation
+class Stack {
+  constructor() {
+    this.items = [];
+  }
+  
+  push(element) {
+    this.items.push(element);
+  }
+  
+  pop() {
+    if (this.isEmpty()) return "Underflow";
+    return this.items.pop();
+  }
+  
+  peek() {
+    return this.items[this.items.length - 1];
+  }
+  
+  isEmpty() {
+    return this.items.length === 0;
+  }
+}
+
+// Queue Implementation
+class Queue {
+  constructor() {
+    this.items = [];
+  }
+  
+  enqueue(element) {
+    this.items.push(element);
+  }
+  
+  dequeue() {
+    if (this.isEmpty()) return "Underflow";
+    return this.items.shift();
+  }
+  
+  front() {
+    if (this.isEmpty()) return "Queue empty";
+    return this.items[0];
+  }
+  
+  isEmpty() {
+    return this.items.length === 0;
+  }
+}`,
+        practice_task: `Implement a queue using two stacks.
+
+Your queue should have enqueue, dequeue, and isEmpty methods with the following complexities:
+- enqueue: O(1)
+- dequeue: Amortized O(1)`
+      },
+      'trees-bst': {
+        content: `Trees are hierarchical data structures with a root node and child nodes. Binary Search Trees (BST) are special trees that maintain order.
+
+Tree Terminology:
+- Root: Topmost node
+- Parent/Child: Connected nodes
+- Leaf: Node with no children
+- Height: Longest path from root to leaf
+- Depth: Distance from root
+
+BST Properties:
+- Left subtree values < node value
+- Right subtree values > node value
+- No duplicate values (usually)
+- In-order traversal gives sorted order
+
+Time Complexities (balanced tree):
+- Search: O(log n)
+- Insert: O(log n)
+- Delete: O(log n)`,
+        examples: `1. File System: Directories and files
+2. HTML DOM: Document structure
+3. Organization Chart: Company hierarchy
+4. Database Indexes: B-trees in databases
+5. Expression Trees: Mathematical expressions`,
+        code_snippet: `class TreeNode {
+  constructor(value) {
+    this.value = value;
+    this.left = null;
+    this.right = null;
+  }
+}
+
+class BinarySearchTree {
+  constructor() {
+    this.root = null;
+  }
+  
+  insert(value) {
+    const newNode = new TreeNode(value);
+    
+    if (!this.root) {
+      this.root = newNode;
+      return this;
+    }
+    
+    let current = this.root;
+    while (true) {
+      if (value === current.value) return undefined;
+      
+      if (value < current.value) {
+        if (!current.left) {
+          current.left = newNode;
+          return this;
+        }
+        current = current.left;
+      } else {
+        if (!current.right) {
+          current.right = newNode;
+          return this;
+        }
+        current = current.right;
+      }
+    }
+  }
+  
+  search(value) {
+    if (!this.root) return false;
+    
+    let current = this.root;
+    while (current) {
+      if (value === current.value) return true;
+      if (value < current.value) {
+        current = current.left;
+      } else {
+        current = current.right;
+      }
+    }
+    return false;
+  }
+}`,
+        practice_task: `Write a function to check if a binary tree is a valid Binary Search Tree.
+
+Example:
+Input: [5,1,4,null,null,3,6]
+Output: false (because 3 is in right subtree of 5 but less than 5)
+
+Constraints:
+- Use in-order traversal approach
+- Handle duplicate values (should return false)`
+      },
+      'hash-tables': {
+        content: `Hash tables (hash maps) are data structures that store key-value pairs. They use a hash function to compute an index into an array of buckets.
+
+Key Concepts:
+1. Hash Function: Converts key to array index
+2. Collision: Two keys hash to same index
+3. Load Factor: Number of entries / Number of buckets
+4. Rehashing: Resizing when load factor too high
+
+Collision Resolution:
+- Chaining: Each bucket has linked list
+- Open Addressing: Find next empty slot (linear probing, quadratic probing)
+- Double Hashing: Use second hash function
+
+Time Complexities:
+- Average: O(1) for all operations
+- Worst: O(n) with many collisions`,
+        examples: `1. Dictionary: Word → Definition
+2. Database Index: Key → Record location
+3. Cache: URL → Cached content
+4. Symbol Table: Variable name → Value
+5. Phone Book: Name → Phone number`,
+        code_snippet: `class HashTable {
+  constructor(size = 53) {
+    this.keyMap = new Array(size);
+  }
+  
+  _hash(key) {
+    let total = 0;
+    const PRIME = 31; // Helps distribute keys
+    
+    for (let i = 0; i < Math.min(key.length, 100); i++) {
+      const char = key[i];
+      const value = char.charCodeAt(0) - 96;
+      total = (total * PRIME + value) % this.keyMap.length;
+    }
+    return total;
+  }
+  
+  set(key, value) {
+    const index = this._hash(key);
+    if (!this.keyMap[index]) {
+      this.keyMap[index] = [];
+    }
+    
+    // Check if key exists and update
+    for (let i = 0; i < this.keyMap[index].length; i++) {
+      if (this.keyMap[index][i][0] === key) {
+        this.keyMap[index][i][1] = value;
+        return;
+      }
+    }
+    
+    this.keyMap[index].push([key, value]);
+  }
+  
+  get(key) {
+    const index = this._hash(key);
+    if (this.keyMap[index]) {
+      for (let i = 0; i < this.keyMap[index].length; i++) {
+        if (this.keyMap[index][i][0] === key) {
+          return this.keyMap[index][i][1];
+        }
+      }
+    }
+    return undefined;
+  }
+}`,
+        practice_task: `Design a data structure that supports insert, remove, and getRandom in O(1) average time.
+
+Requirements:
+- insert(val): Insert item
+- remove(val): Remove item
+- getRandom(): Return random element with equal probability
+
+Hint: Use hash map with array`
+      },
+      'graph-data-structures': {
+        content: `A graph is a collection of vertices (nodes) and edges connecting them. Graphs can represent many real-world relationships.
+
+Types of Graphs:
+1. Directed vs Undirected: Edges have direction or not
+2. Weighted vs Unweighted: Edges have weights/costs
+3. Cyclic vs Acyclic: Contains cycles or not
+4. Connected vs Disconnected: All vertices reachable or not
+
+Representations:
+1. Adjacency Matrix: 2D array, O(1) edge lookup, O(V²) space
+2. Adjacency List: Array of lists, O(V+E) space, better for sparse graphs
+
+Common Algorithms:
+- DFS: Depth-First Search
+- BFS: Breadth-First Search
+- Dijkstra: Shortest path
+- Topological Sort: Ordering for DAGs`,
+        examples: `1. Social Networks: People (vertices) connected by friendships (edges)
+2. Google Maps: Locations connected by roads
+3. Web Pages: Pages connected by hyperlinks
+4. Network Topology: Computers connected by cables
+5. Recommendation Systems: Users and items relationships`,
+        code_snippet: `class Graph {
+  constructor() {
+    this.adjacencyList = {};
+  }
+  
+  addVertex(vertex) {
+    if (!this.adjacencyList[vertex]) {
+      this.adjacencyList[vertex] = [];
+    }
+  }
+  
+  addEdge(v1, v2) {
+    if (this.adjacencyList[v1] && this.adjacencyList[v2]) {
+      this.adjacencyList[v1].push(v2);
+      this.adjacencyList[v2].push(v1); // For undirected graph
+    }
+  }
+  
+  removeEdge(v1, v2) {
+    this.adjacencyList[v1] = this.adjacencyList[v1].filter(v => v !== v2);
+    this.adjacencyList[v2] = this.adjacencyList[v2].filter(v => v !== v1);
+  }
+  
+  removeVertex(vertex) {
+    while (this.adjacencyList[vertex].length) {
+      const adjacentVertex = this.adjacencyList[vertex].pop();
+      this.removeEdge(vertex, adjacentVertex);
+    }
+    delete this.adjacencyList[vertex];
+  }
+  
+  dfsRecursive(start) {
+    const result = [];
+    const visited = {};
+    const adjacencyList = this.adjacencyList;
+    
+    (function dfs(vertex) {
+      if (!vertex) return null;
+      visited[vertex] = true;
+      result.push(vertex);
+      
+      adjacencyList[vertex].forEach(neighbor => {
+        if (!visited[neighbor]) {
+          return dfs(neighbor);
+        }
+      });
+    })(start);
+    
+    return result;
+  }
+  
+  bfs(start) {
+    const queue = [start];
+    const result = [];
+    const visited = {};
+    visited[start] = true;
+    
+    while (queue.length) {
+      const currentVertex = queue.shift();
+      result.push(currentVertex);
+      
+      this.adjacencyList[currentVertex].forEach(neighbor => {
+        if (!visited[neighbor]) {
+          visited[neighbor] = true;
+          queue.push(neighbor);
+        }
+      });
+    }
+    
+    return result;
+  }
+}`,
+        practice_task: `Write a function to determine if there's a path between two nodes in a directed graph.
+
+Example:
+Input: graph = {0: [1,2], 1: [2], 2: [0,3], 3: [3]}, start = 0, end = 3
+Output: true
+
+Implement both DFS and BFS solutions`
+      },
+      'sorting-algorithms': {
+        content: `Sorting algorithms arrange elements in a specific order (ascending or descending). Different algorithms have different trade-offs.
+
+Comparison-Based Sorting:
+- Bubble Sort: O(n²), simple but inefficient
+- Selection Sort: O(n²), finds minimum repeatedly
+- Insertion Sort: O(n²), good for nearly sorted data
+- Merge Sort: O(n log n), divide and conquer, stable
+- Quick Sort: O(n log n) average, O(n²) worst, in-place
+- Heap Sort: O(n log n), uses heap data structure
+
+Non-Comparison Sorting:
+- Counting Sort: O(n+k), for integers in range
+- Radix Sort: O(d*n), sorts digit by digit
+- Bucket Sort: O(n), distributes into buckets
+
+Stability: Stable sorts preserve relative order of equal elements`,
+        examples: `1. E-commerce: Sort products by price, rating, relevance
+2. Music Player: Sort songs by title, artist, album
+3. Database: ORDER BY clause in SQL
+4. File Explorer: Sort files by name, date, size
+5. Search Results: Sort by relevance, date, popularity`,
+        code_snippet: `// Merge Sort Implementation
+function mergeSort(arr) {
+  if (arr.length <= 1) return arr;
+  
+  const mid = Math.floor(arr.length / 2);
+  const left = mergeSort(arr.slice(0, mid));
+  const right = mergeSort(arr.slice(mid));
+  
+  return merge(left, right);
+}
+
+function merge(left, right) {
+  const result = [];
+  let i = 0, j = 0;
+  
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) {
+      result.push(left[i]);
+      i++;
+    } else {
+      result.push(right[j]);
+      j++;
+    }
+  }
+  
+  return [...result, ...left.slice(i), ...right.slice(j)];
+}
+
+// Quick Sort Implementation
+function quickSort(arr) {
+  if (arr.length <= 1) return arr;
+  
+  const pivot = arr[arr.length - 1];
+  const left = [];
+  const right = [];
+  
+  for (let i = 0; i < arr.length - 1; i++) {
+    if (arr[i] < pivot) {
+      left.push(arr[i]);
+    } else {
+      right.push(arr[i]);
+    }
+  }
+  
+  return [...quickSort(left), pivot, ...quickSort(right)];
+}
+
+// In-place Quick Sort
+function quickSortInPlace(arr, low = 0, high = arr.length - 1) {
+  if (low < high) {
+    const pivotIndex = partition(arr, low, high);
+    quickSortInPlace(arr, low, pivotIndex - 1);
+    quickSortInPlace(arr, pivotIndex + 1, high);
+  }
+  return arr;
+}
+
+function partition(arr, low, high) {
+  const pivot = arr[high];
+  let i = low - 1;
+  
+  for (let j = low; j < high; j++) {
+    if (arr[j] <= pivot) {
+      i++;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+  
+  [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+  return i + 1;
+}`,
+        practice_task: `Implement a sorting algorithm that sorts an array of objects by a specific property.
+
+Example:
+const users = [
+  { name: 'Alice', age: 30 },
+  { name: 'Bob', age: 25 },
+  { name: 'Charlie', age: 35 }
+];
+
+sortBy(users, 'age') -> Sorted by age ascending
+
+Requirements:
+- Should work with numbers and strings
+- Optional: Add descending order option
+- Stable sort implementation`
+      },
+      'binary-search': {
+        content: `Binary search is an efficient algorithm for finding an element in a sorted array. It works by repeatedly dividing the search interval in half.
+
+Algorithm:
+1. Find middle element
+2. If target equals middle, return index
+3. If target < middle, search left half
+4. If target > middle, search right half
+5. Repeat until found or interval empty
+
+Time Complexity: O(log n)
+Space Complexity: O(1) iterative, O(log n) recursive
+
+Variations:
+- Lower bound: First occurrence of target
+- Upper bound: Last occurrence of target
+- Search in rotated array
+- Search in infinite array`,
+        examples: `1. Dictionary Search: Find word meaning
+2. Phone Book: Find person by name
+3. Library Catalog: Find book by call number
+4. Version Control: Find bug introduction (git bisect)
+5. Game: Guess number in range`,
+        code_snippet: `// Iterative Binary Search
+function binarySearch(arr, target) {
+  let left = 0;
+  let right = arr.length - 1;
+  
+  while (left <= right) {
+    const mid = Math.floor((left + right) / 2);
+    
+    if (arr[mid] === target) {
+      return mid;
+    }
+    
+    if (arr[mid] < target) {
+      left = mid + 1;
+    } else {
+      right = mid - 1;
+    }
+  }
+  
+  return -1;
+}
+
+// Recursive Binary Search
+function binarySearchRecursive(arr, target, left = 0, right = arr.length - 1) {
+  if (left > right) return -1;
+  
+  const mid = Math.floor((left + right) / 2);
+  
+  if (arr[mid] === target) return mid;
+  
+  if (arr[mid] < target) {
+    return binarySearchRecursive(arr, target, mid + 1, right);
+  } else {
+    return binarySearchRecursive(arr, target, left, mid - 1);
+  }
+}
+
+// Lower bound (first occurrence)
+function lowerBound(arr, target) {
+  let left = 0;
+  let right = arr.length;
+  
+  while (left < right) {
+    const mid = Math.floor((left + right) / 2);
+    
+    if (arr[mid] < target) {
+      left = mid + 1;
+    } else {
+      right = mid;
+    }
+  }
+  
+  return left;
+}
+
+// Search in rotated sorted array
+function searchRotated(arr, target) {
+  let left = 0;
+  let right = arr.length - 1;
+  
+  while (left <= right) {
+    const mid = Math.floor((left + right) / 2);
+    
+    if (arr[mid] === target) return mid;
+    
+    // Left half is sorted
+    if (arr[left] <= arr[mid]) {
+      if (target >= arr[left] && target < arr[mid]) {
+        right = mid - 1;
+      } else {
+        left = mid + 1;
+      }
+    }
+    // Right half is sorted
+    else {
+      if (target > arr[mid] && target <= arr[right]) {
+        left = mid + 1;
+      } else {
+        right = mid - 1;
+      }
+    }
+  }
+  
+  return -1;
+}`,
+        practice_task: `Write a function to find the square root of a number using binary search, accurate to 2 decimal places.
+
+Example:
+Input: 16
+Output: 4.00
+
+Input: 2
+Output: 1.41
+
+Requirements:
+- Don't use Math.sqrt()
+- Handle numbers less than 1`
+      },
+      'dynamic-programming': {
+        content: `Dynamic Programming (DP) is a method for solving complex problems by breaking them down into simpler subproblems. It's applicable when problems have overlapping subproblems and optimal substructure.
+
+Key Concepts:
+1. Optimal Substructure: Optimal solution can be constructed from optimal solutions of subproblems
+2. Overlapping Subproblems: Same subproblems are solved multiple times
+
+DP Approaches:
+1. Top-Down (Memoization): Recursive with caching
+2. Bottom-Up (Tabulation): Iterative, building from base cases
+
+Common DP Problems:
+- Fibonacci numbers
+- Knapsack problem
+- Longest Common Subsequence
+- Coin change
+- Edit distance
+- Matrix chain multiplication`,
+        examples: `1. Route Planning: Find shortest path with traffic patterns
+2. Resource Allocation: Invest limited resources optimally
+3. Text Autocomplete: Word prediction based on patterns
+4. Bioinformatics: DNA sequence alignment
+5. Game Strategy: Optimal moves in chess/tic-tac-toe`,
+        code_snippet: `// Fibonacci with Memoization (Top-Down)
+function fibMemo(n, memo = {}) {
+  if (n <= 1) return n;
+  if (memo[n]) return memo[n];
+  
+  memo[n] = fibMemo(n - 1, memo) + fibMemo(n - 2, memo);
+  return memo[n];
+}
+
+// Fibonacci with Tabulation (Bottom-Up)
+function fibTab(n) {
+  if (n <= 1) return n;
+  
+  const dp = new Array(n + 1);
+  dp[0] = 0;
+  dp[1] = 1;
+  
+  for (let i = 2; i <= n; i++) {
+    dp[i] = dp[i - 1] + dp[i - 2];
+  }
+  
+  return dp[n];
+}
+
+// Space-optimized Fibonacci
+function fibOptimized(n) {
+  if (n <= 1) return n;
+  
+  let prev2 = 0;
+  let prev1 = 1;
+  
+  for (let i = 2; i <= n; i++) {
+    const current = prev1 + prev2;
+    prev2 = prev1;
+    prev1 = current;
+  }
+  
+  return prev1;
+}
+
+// 0/1 Knapsack Problem
+function knapsack(weights, values, capacity) {
+  const n = weights.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(capacity + 1).fill(0));
+  
+  for (let i = 1; i <= n; i++) {
+    for (let w = 1; w <= capacity; w++) {
+      if (weights[i - 1] <= w) {
+        dp[i][w] = Math.max(
+          dp[i - 1][w],
+          values[i - 1] + dp[i - 1][w - weights[i - 1]]
+        );
+      } else {
+        dp[i][w] = dp[i - 1][w];
+      }
+    }
+  }
+  
+  return dp[n][capacity];
+}
+
+// Longest Common Subsequence
+function longestCommonSubsequence(text1, text2) {
+  const m = text1.length;
+  const n = text2.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (text1[i - 1] === text2[j - 1]) {
+        dp[i][j] = 1 + dp[i - 1][j - 1];
+      } else {
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+  }
+  
+  return dp[m][n];
+}`,
+        practice_task: `Solve the "Coin Change" problem: Given coins of different denominations and a total amount, find the minimum number of coins needed to make that amount.
+
+Example:
+coins = [1, 2, 5], amount = 11
+Output: 3 (5 + 5 + 1)
+
+Requirements:
+- If amount cannot be made, return -1
+- Unlimited supply of each coin
+- Solve using both memoization and tabulation`
+      },
+      'system-design-fundamentals': {
+        content: `System design is the process of defining architecture, components, modules, interfaces, and data for a system to satisfy specified requirements.
+
+Key Concepts:
+1. Scalability: System's ability to handle growth
+2. Reliability: System works correctly under conditions
+3. Availability: System is operational when needed
+4. Performance: Speed and efficiency
+5. Maintainability: Ease of updates and fixes
+
+Scalability Types:
+- Vertical Scaling: Add more power to existing servers
+- Horizontal Scaling: Add more servers
+
+Load Balancing Strategies:
+- Round Robin: Distribute requests sequentially
+- Least Connections: Send to server with fewest connections
+- IP Hash: Client IP determines server
+
+Caching Strategies:
+- Cache Aside: Application checks cache first
+- Write Through: Write to cache and DB simultaneously
+- Write Back: Write to cache, async to DB
+- Cache Eviction: LRU, LFU, FIFO`,
+        examples: `1. URL Shortener: Like bit.ly, tinyurl
+2. Social Media Feed: Like Twitter, Facebook
+3. E-commerce Platform: Like Amazon
+4. Video Streaming: Like YouTube, Netflix
+5. Chat System: Like WhatsApp, Messenger`,
+        code_snippet: `// Example: Rate Limiter Implementation (Token Bucket)
+class TokenBucket {
+  constructor(capacity, refillRate) {
+    this.capacity = capacity; // Max tokens
+    this.tokens = capacity; // Current tokens
+    this.refillRate = refillRate; // Tokens per second
+    this.lastRefill = Date.now();
+  }
+  
+  refill() {
+    const now = Date.now();
+    const timePassed = (now - this.lastRefill) / 1000;
+    const newTokens = timePassed * this.refillRate;
+    
+    this.tokens = Math.min(this.capacity, this.tokens + newTokens);
+    this.lastRefill = now;
+  }
+  
+  tryConsume(tokens = 1) {
+    this.refill();
+    
+    if (this.tokens >= tokens) {
+      this.tokens -= tokens;
+      return true;
+    }
+    
+    return false;
+  }
+}
+
+// Example: LRU Cache Implementation
+class LRUCache {
+  constructor(capacity) {
+    this.capacity = capacity;
+    this.cache = new Map();
+  }
+  
+  get(key) {
+    if (!this.cache.has(key)) return -1;
+    
+    const value = this.cache.get(key);
+    this.cache.delete(key);
+    this.cache.set(key, value);
+    return value;
+  }
+  
+  put(key, value) {
+    if (this.cache.has(key)) {
+      this.cache.delete(key);
+    } else if (this.cache.size >= this.capacity) {
+      const oldestKey = this.cache.keys().next().value;
+      this.cache.delete(oldestKey);
+    }
+    
+    this.cache.set(key, value);
+  }
+}`,
+        practice_task: `Design a URL shortening service like TinyURL.
+
+Requirements:
+1. Generate unique short URLs
+2. Redirect short URLs to original URLs
+3. Support custom aliases
+4. Track click statistics
+5. Handle 100 million URLs per month
+
+Consider:
+- Database schema
+- API design
+- Scaling strategy
+- Caching approach`
+      },
+      'database-design': {
+        content: `Database design involves creating a detailed data model of a database. It includes defining tables, relationships, constraints, and indexes.
+
+Normalization Forms:
+1NF: Atomic values, no repeating groups
+2NF: 1NF + no partial dependencies
+3NF: 2NF + no transitive dependencies
+BCNF: 3NF + every determinant is candidate key
+
+Indexing Types:
+- B-Tree: Balanced tree, good for range queries
+- Hash: Exact match only, O(1) lookup
+- Bitmap: For low-cardinality columns
+- Full-text: For text search
+
+ACID Properties:
+Atomicity: All or nothing
+Consistency: Data integrity maintained
+Isolation: Concurrent transactions don't interfere
+Durability: Committed transactions persist
+
+SQL Joins:
+- INNER JOIN: Matching rows only
+- LEFT JOIN: All from left, matching from right
+- RIGHT JOIN: All from right, matching from left
+- FULL OUTER JOIN: All from both tables`,
+        examples: `1. E-commerce Database: Products, orders, customers
+2. Social Media: Users, posts, comments, likes
+3. Banking System: Accounts, transactions, customers
+4. Hospital Management: Patients, doctors, appointments
+5. Library System: Books, members, loans`,
+        code_snippet: `-- Create tables with relationships
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE posts (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    title VARCHAR(200) NOT NULL,
+    content TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_posts_user_id ON posts(user_id);
+CREATE INDEX idx_posts_created_at ON posts(created_at);
+
+-- Complex query with joins
+SELECT 
+    u.username,
+    p.title,
+    p.created_at,
+    COUNT(c.id) as comment_count
+FROM users u
+LEFT JOIN posts p ON u.id = p.user_id
+LEFT JOIN comments c ON p.id = c.post_id
+WHERE p.created_at >= NOW() - INTERVAL '7 days'
+GROUP BY u.username, p.title, p.created_at
+HAVING COUNT(c.id) > 0
+ORDER BY p.created_at DESC;
+
+-- Transaction example
+BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT;
+
+-- Stored procedure example
+CREATE OR REPLACE FUNCTION get_user_posts(user_id_param INTEGER)
+RETURNS TABLE(post_id INTEGER, post_title VARCHAR, comment_count BIGINT) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        p.id as post_id,
+        p.title as post_title,
+        COUNT(c.id) as comment_count
+    FROM posts p
+    LEFT JOIN comments c ON p.id = c.post_id
+    WHERE p.user_id = user_id_param
+    GROUP BY p.id, p.title
+    ORDER BY p.created_at DESC;
+END;
+$$ LANGUAGE plpgsql;`,
+        practice_task: `Design a database schema for a task management application like Trello.
+
+Requirements:
+1. Users can create boards
+2. Boards contain lists (columns)
+3. Lists contain cards (tasks)
+4. Cards can have labels, due dates, attachments
+5. Users can be assigned to cards
+6. Track activity history
+
+Write SQL to:
+- Create the tables
+- Add indexes for performance
+- Query all cards assigned to a user
+- Get board activity for the last 7 days`
+      },
+      'react-fundamentals': {
+        content: `React is a JavaScript library for building user interfaces. It uses a component-based architecture and virtual DOM for efficient updates.
+
+Core Concepts:
+1. Components: Reusable UI pieces
+2. JSX: JavaScript XML syntax
+3. Props: Read-only data passed to components
+4. State: Mutable data managed within component
+5. Lifecycle: Component mounting, updating, unmounting
+
+Hooks (React 16.8+):
+- useState: Add state to functional components
+- useEffect: Handle side effects
+- useContext: Access context without nesting
+- useReducer: Complex state logic
+- useMemo: Memoize expensive calculations
+- useCallback: Memoize functions
+
+Virtual DOM:
+- Lightweight copy of real DOM
+- React compares virtual DOM with real DOM
+- Updates only changed elements (diffing)
+- Improves performance
+
+Component Lifecycle:
+- Mounting: constructor → render → componentDidMount
+- Updating: shouldComponentUpdate → render → componentDidUpdate
+- Unmounting: componentWillUnmount`,
+        examples: `1. Social Media Feed: Posts, comments, likes
+2. E-commerce Product Page: Product details, reviews
+3. Dashboard: Charts, tables, filters
+4. Chat Application: Messages, user list
+5. Form Builder: Dynamic form fields`,
+        code_snippet: `import React, { useState, useEffect, useMemo, useCallback } from 'react';
+
+// Functional Component with Hooks
+function TodoApp() {
+  const [todos, setTodos] = useState([]);
+  const [input, setInput] = useState('');
+  const [filter, setFilter] = useState('all');
+  
+  // useEffect for initial data loading
+  useEffect(() => {
+    const savedTodos = localStorage.getItem('todos');
+    if (savedTodos) {
+      setTodos(JSON.parse(savedTodos));
+    }
+  }, []);
+  
+  // useEffect for saving to localStorage
+  useEffect(() => {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }, [todos]);
+  
+  // useCallback for function memoization
+  const addTodo = useCallback(() => {
+    if (input.trim()) {
+      setTodos([...todos, { id: Date.now(), text: input, completed: false }]);
+      setInput('');
+    }
+  }, [input, todos]);
+  
+  const toggleTodo = useCallback((id) => {
+    setTodos(todos.map(todo =>
+      todo.id === id ? { ...todo, completed: !todo.completed } : todo
+    ));
+  }, [todos]);
+  
+  // useMemo for filtered todos (expensive computation)
+  const filteredTodos = useMemo(() => {
+    console.log('Filtering todos...');
+    switch (filter) {
+      case 'active':
+        return todos.filter(todo => !todo.completed);
+      case 'completed':
+        return todos.filter(todo => todo.completed);
+      default:
+        return todos;
+    }
+  }, [todos, filter]);
+  
+  // Derived state
+  const stats = useMemo(() => ({
+    total: todos.length,
+    completed: todos.filter(t => t.completed).length,
+    active: todos.filter(t => !t.completed).length
+  }), [todos]);
+  
+  return (
+    <div className="todo-app">
+      <h1>Todo List</h1>
+      
+      <div className="stats">
+        <span>Total: {stats.total}</span>
+        <span>Active: {stats.active}</span>
+        <span>Completed: {stats.completed}</span>
+      </div>
+      
+      <div className="add-todo">
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyPress={(e) => e.key === 'Enter' && addTodo()}
+          placeholder="Add new todo..."
+        />
+        <button onClick={addTodo}>Add</button>
+      </div>
+      
+      <div className="filters">
+        <button onClick={() => setFilter('all')}>All</button>
+        <button onClick={() => setFilter('active')}>Active</button>
+        <button onClick={() => setFilter('completed')}>Completed</button>
+      </div>
+      
+      <ul className="todo-list">
+        {filteredTodos.map(todo => (
+          <li key={todo.id} className={todo.completed ? 'completed' : ''}>
+            <input
+              type="checkbox"
+              checked={todo.completed}
+              onChange={() => toggleTodo(todo.id)}
+            />
+            <span>{todo.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Class Component (older style)
+class TodoAppClass extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      todos: [],
+      input: '',
+      filter: 'all'
+    };
+  }
+  
+  componentDidMount() {
+    const savedTodos = localStorage.getItem('todos');
+    if (savedTodos) {
+      this.setState({ todos: JSON.parse(savedTodos) });
+    }
+  }
+  
+  componentDidUpdate(prevProps, prevState) {
+    if (prevState.todos !== this.state.todos) {
+      localStorage.setItem('todos', JSON.stringify(this.state.todos));
+    }
+  }
+  
+  addTodo = () => {
+    if (this.state.input.trim()) {
+      this.setState(prev => ({
+        todos: [...prev.todos, {
+          id: Date.now(),
+          text: prev.input,
+          completed: false
+        }],
+        input: ''
+      }));
+    }
+  };
+  
+  toggleTodo = (id) => {
+    this.setState(prev => ({
+      todos: prev.todos.map(todo =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo
+      )
+    }));
+  };
+  
+  render() {
+    const filteredTodos = this.state.todos.filter(todo => {
+      if (this.state.filter === 'active') return !todo.completed;
+      if (this.state.filter === 'completed') return todo.completed;
+      return true;
+    });
+    
+    return (
+      <div className="todo-app">
+        {/* Same JSX as functional component */}
+      </div>
+    );
+  }
+}
+
+export default TodoApp;`,
+        practice_task: `Build a search filter component that:
+1. Displays a list of items
+2. Has a search input that filters in real-time
+3. Highlights matching text in results
+4. Shows number of results
+5. Debounces search for performance
+
+Example:
+items = ['Apple', 'Banana', 'Orange', 'Mango', 'Grapes']
+Search 'ap' → shows 'Apple', 'Grapes'`
+      },
+      'behavioral-interview': {
+        content: `Behavioral interviews assess soft skills, problem-solving approach, and cultural fit. They use past behavior to predict future performance.
+
+STAR Method for answering:
+S - Situation: Set the context
+T - Task: What needed to be done
+A - Action: What you specifically did
+R - Result: Outcome and lessons learned
+
+Common Topics:
+1. Leadership: Leading teams, mentoring
+2. Conflict Resolution: Handling disagreements
+3. Failure: Mistakes and learnings
+4. Success: Achievements and impact
+5. Collaboration: Working in teams
+6. Initiative: Going above and beyond
+
+Key Competencies Assessed:
+- Communication: Clear and concise
+- Problem-solving: Analytical approach
+- Adaptability: Handling change
+- Emotional Intelligence: Self-awareness, empathy
+- Growth Mindset: Willingness to learn`,
+        examples: `1. "Tell me about a time you faced a conflict with a teammate"
+2. "Describe a project that failed and what you learned"
+3. "How do you handle tight deadlines?"
+4. "Tell me about a time you showed leadership"
+5. "Describe your biggest professional achievement"`,
+        code_snippet: `// STAR Method Response Template
+
+const starResponse = {
+  situation: "In my previous role as a frontend developer, we had a critical bug in production that was preventing users from completing checkout. The issue was causing a 30% drop in conversions.",
+  
+  task: "As the lead developer on the e-commerce team, I needed to identify the root cause and deploy a fix within 2 hours to minimize revenue loss.",
+  
+  action: "I immediately assembled a team of 3 developers and we: 1) Analyzed error logs and user reports 2) Reproduced the issue in staging 3) Identified it was a race condition in the payment processing 4) Implemented a fix with proper locking mechanisms 5) Deployed after thorough testing",
+  
+  result: "We fixed the bug within 90 minutes. Conversions returned to normal levels, and we added monitoring to prevent similar issues. I documented the incident and created a runbook for future reference."
+};
+
+// Example: Self-Assessment Matrix
+const skillAssessment = {
+  technical: {
+    javascript: 4,
+    react: 4,
+    nodejs: 3,
+    databases: 3
+  },
+  soft: {
+    communication: 4,
+    leadership: 3,
+    teamwork: 5,
+    problemSolving: 4
+  },
+  goals: [
+    "Improve system design skills",
+    "Lead a major project",
+    "Mentor junior developers"
+  ]
+};
+
+// Example: Achievement Tracker
+class AchievementTracker {
+  constructor() {
+    this.achievements = [];
+  }
+  
+  addAchievement({ title, impact, metrics, date }) {
+    this.achievements.push({
+      title,
+      impact,
+      metrics,
+      date,
+      starFormatted: this.formatStar(title, impact, metrics)
+    });
+  }
+  
+  formatStar(title, impact, metrics) {
+    return \`In [situation], I [action] which resulted in [metrics]. This demonstrated my ability to [skill].\`;
+  }
+  
+  getTopAchievements(count = 3) {
+    return this.achievements
+      .sort((a, b) => b.impact - a.impact)
+      .slice(0, count);
+  }
+}`,
+        practice_task: `Prepare answers for these common behavioral questions using STAR method:
+
+1. Tell me about a time you had to learn a new technology quickly
+2. Describe a situation where you had to persuade others
+3. Give an example of a time you failed and what you learned
+4. How do you handle feedback or criticism?
+5. Tell me about a time you went above and beyond
+
+For each answer, write:
+- Situation (context)
+- Task (your responsibility)
+- Action (specific steps you took)
+- Result (measurable outcome)`
+      }
+    };
+
+    // Default content if specific lesson not found
+    const defaultContent = {
+      content: `This lesson covers important concepts in ${course?.title || 'this topic'}. You'll learn fundamental principles and practical applications through examples and hands-on exercises.
+
+Key learning objectives:
+- Understand core concepts and terminology
+- Apply knowledge to real-world scenarios
+- Practice with coding exercises
+- Build problem-solving skills`,
+      examples: `1. Real-world application example 1
+2. Industry use case example 2
+3. Practical scenario example 3
+4. Common problem example 4
+5. Advanced implementation example 5`,
+      code_snippet: `// Example code for this lesson
+function example() {
+  console.log('Learning is fun!');
+  return 'Success';
+}
+
+// Practice with this concept
+const result = example();
+console.log(result);`,
+      practice_task: `Create a small project or solve a problem that applies the concepts from this lesson.
+
+Requirements:
+- Write working code
+- Include comments explaining your logic
+- Test with multiple inputs
+- Consider edge cases`
+    };
+
+    // Generate a key based on lesson title
+    const lessonKey = lesson?.title?.toLowerCase().replace(/[^a-z]/g, '-') || 'default';
+    
+    return lessonContents[lessonKey] || {
+      ...defaultContent,
+      content: defaultContent.content,
+      examples: defaultContent.examples,
+      code_snippet: defaultContent.code_snippet,
+      practice_task: defaultContent.practice_task
+    };
+  };
+
+  if (loading) {
+    return (
+      <div className="dashboard">
+        <Sidebar onLogout={onLogout} user={user} />
+        <main className="content">
+          <Topbar username={user?.name || user?.username || 'Student'} onLogout={onLogout} />
+          <div className="course-learning-loading">
+            <div className="loading-spinner"></div>
+            <p>Loading course content...</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="dashboard">
+        <Sidebar onLogout={onLogout} user={user} />
+        <main className="content">
+          <Topbar username={user?.name || user?.username || 'Student'} onLogout={onLogout} />
+          <div className="course-learning-error">
+            <i className="fas fa-exclamation-triangle"></i>
+            <p>{error}</p>
+            <button onClick={() => navigate('/student/my-courses')} className="btn-back">
+              Back to My Courses
+            </button>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Get content for current lesson
+  const lessonContent = currentLesson ? getLessonContent(currentLesson) : null;
+
+  // Generate resource links based on lesson
+  const getResourceLinks = (lesson) => {
+    const resources = {
+      'arrays-fundamentals': [
+        { title: 'MDN Web Docs: Arrays', url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array', type: 'documentation', description: 'Complete array documentation with examples' },
+        { title: 'JavaScript Array Methods', url: 'https://www.w3schools.com/js/js_array_methods.asp', type: 'tutorial', description: 'Interactive array method tutorials' },
+        { title: 'Array Interview Questions', url: 'https://www.geeksforgeeks.org/top-50-array-coding-problems-for-interviews/', type: 'practice', description: '50+ array problems for practice' },
+        { title: 'Visual Array Guide', url: 'https://visualgo.net/en/list', type: 'visualization', description: 'Interactive array visualization' }
+      ],
+      'linked-lists': [
+        { title: 'Linked List Data Structure', url: 'https://www.geeksforgeeks.org/data-structures/linked-list/', type: 'documentation', description: 'Comprehensive linked list guide' },
+        { title: 'Linked List Visualization', url: 'https://visualgo.net/en/list', type: 'visualization', description: 'See linked lists in action' },
+        { title: 'LeetCode Linked List Problems', url: 'https://leetcode.com/tag/linked-list/', type: 'practice', description: 'Practice linked list problems' },
+        { title: 'Cracking the Coding Interview: Linked Lists', url: 'https://www.youtube.com/watch?v=njTh_OwMljA', type: 'video', description: 'Video tutorial on linked lists' }
+      ],
+      'stacks-queues': [
+        { title: 'Stack Data Structure', url: 'https://www.geeksforgeeks.org/stack-data-structure/', type: 'documentation', description: 'Complete stack guide' },
+        { title: 'Queue Data Structure', url: 'https://www.geeksforgeeks.org/queue-data-structure/', type: 'documentation', description: 'Complete queue guide' },
+        { title: 'Stack & Queue Problems', url: 'https://leetcode.com/tag/stack/', type: 'practice', description: 'Practice problems' },
+        { title: 'Stack vs Queue Animation', url: 'https://www.cs.usfca.edu/~galles/visualization/StackQueue.html', type: 'visualization', description: 'Interactive visualization' }
+      ],
+      'trees-bst': [
+        { title: 'Binary Tree Guide', url: 'https://www.geeksforgeeks.org/binary-tree-data-structure/', type: 'documentation', description: 'Complete binary tree tutorial' },
+        { title: 'BST Visualization', url: 'https://www.cs.usfca.edu/~galles/visualization/BST.html', type: 'visualization', description: 'Interactive BST explorer' },
+        { title: 'Tree Problems', url: 'https://leetcode.com/tag/tree/', type: 'practice', description: 'LeetCode tree problems' },
+        { title: 'Tree Traversal Algorithms', url: 'https://www.youtube.com/watch?v=9RHO6jU--GU', type: 'video', description: 'Video tutorial on tree traversals' }
+      ],
+      'hash-tables': [
+        { title: 'Hash Table Explained', url: 'https://www.geeksforgeeks.org/hashing-data-structure/', type: 'documentation', description: 'Complete hashing guide' },
+        { title: 'Hash Table Visualization', url: 'https://www.cs.usfca.edu/~galles/visualization/OpenHash.html', type: 'visualization', description: 'See how hash tables work' },
+        { title: 'Hash Table Problems', url: 'https://leetcode.com/tag/hash-table/', type: 'practice', description: 'Practice hash table problems' },
+        { title: 'Design HashMap', url: 'https://leetcode.com/problems/design-hashmap/', type: 'challenge', description: 'Implement your own hashmap' }
+      ],
+      'graph-data-structures': [
+        { title: 'Graph Data Structure', url: 'https://www.geeksforgeeks.org/graph-data-structure-and-algorithms/', type: 'documentation', description: 'Complete graph guide' },
+        { title: 'Graph Visualization', url: 'https://www.cs.usfca.edu/~galles/visualization/DFS.html', type: 'visualization', description: 'DFS/BFS visualization' },
+        { title: 'Graph Algorithms', url: 'https://leetcode.com/tag/graph/', type: 'practice', description: 'LeetCode graph problems' },
+        { title: 'Graph Theory Course', url: 'https://www.coursera.org/learn/algorithms-part2', type: 'course', description: 'Princeton algorithms course' }
+      ],
+      'sorting-algorithms': [
+        { title: 'Sorting Algorithms', url: 'https://www.geeksforgeeks.org/sorting-algorithms/', type: 'documentation', description: 'All sorting algorithms explained' },
+        { title: 'Sorting Visualization', url: 'https://visualgo.net/en/sorting', type: 'visualization', description: 'Watch sorting algorithms in action' },
+        { title: 'Sorting Problems', url: 'https://leetcode.com/tag/sorting/', type: 'practice', description: 'Practice sorting problems' },
+        { title: '15 Sorting Algorithms', url: 'https://www.youtube.com/watch?v=kPRA0W1kECg', type: 'video', description: 'Visual comparison of 15 sorting algorithms' }
+      ],
+      'binary-search': [
+        { title: 'Binary Search Guide', url: 'https://www.geeksforgeeks.org/binary-search/', type: 'documentation', description: 'Complete binary search tutorial' },
+        { title: 'Binary Search Visualization', url: 'https://visualgo.net/en/binarysearch', type: 'visualization', description: 'Interactive binary search' },
+        { title: 'Binary Search Problems', url: 'https://leetcode.com/tag/binary-search/', type: 'practice', description: 'LeetCode binary search problems' },
+        { title: 'Binary Search Template', url: 'https://leetcode.com/explore/learn/card/binary-search/', type: 'course', description: 'LeetCode binary search course' }
+      ],
+      'dynamic-programming': [
+        { title: 'Dynamic Programming Guide', url: 'https://www.geeksforgeeks.org/dynamic-programming/', type: 'documentation', description: 'Complete DP tutorial' },
+        { title: 'DP Visualization', url: 'https://visualgo.net/en/knapsack', type: 'visualization', description: 'Knapsack problem visualization' },
+        { title: 'DP Problems', url: 'https://leetcode.com/tag/dynamic-programming/', type: 'practice', description: 'LeetCode DP problems' },
+        { title: 'DP Course', url: 'https://www.coursera.org/learn/algorithms-part2', type: 'course', description: 'Advanced algorithms course' },
+        { title: 'MIT OpenCourseWare: DP', url: 'https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-006-introduction-to-algorithms-fall-2011/lecture-videos/lecture-19-dynamic-programming-i-fibonacci-shortest-paths/', type: 'video', description: 'MIT DP lectures' }
+      ],
+      'system-design-fundamentals': [
+        { title: 'System Design Primer', url: 'https://github.com/donnemartin/system-design-primer', type: 'github', description: 'The ultimate system design resource' },
+        { title: 'High Scalability', url: 'http://highscalability.com/', type: 'blog', description: 'Real-world system design examples' },
+        { title: 'Grokking System Design', url: 'https://www.educative.io/courses/grokking-the-system-design-interview', type: 'course', description: 'System design interview course' },
+        { title: 'System Design Interview', url: 'https://www.youtube.com/watch?v=UzLMhqg3_Wc', type: 'video', description: 'System design interview tips' }
+      ],
+      'database-design': [
+        { title: 'Database Normalization', url: 'https://www.guru99.com/database-normalization.html', type: 'tutorial', description: 'Complete normalization guide' },
+        { title: 'SQL Practice', url: 'https://www.w3schools.com/sql/sql_exercises.asp', type: 'practice', description: 'Interactive SQL exercises' },
+        { title: 'Database Design Course', url: 'https://www.coursera.org/learn/database-management', type: 'course', description: 'Database management fundamentals' },
+        { title: 'Indexing Explained', url: 'https://use-the-index-luke.com/', type: 'book', description: 'Free book on SQL indexing' }
+      ],
+      'react-fundamentals': [
+        { title: 'React Official Docs', url: 'https://reactjs.org/docs/getting-started.html', type: 'documentation', description: 'Official React documentation' },
+        { title: 'React Tutorial', url: 'https://reactjs.org/tutorial/tutorial.html', type: 'tutorial', description: 'Official React tutorial' },
+        { title: 'React Hooks Guide', url: 'https://usehooks.com/', type: 'guide', description: 'Custom React hooks examples' },
+        { title: 'React Patterns', url: 'https://reactpatterns.com/', type: 'guide', description: 'Common React patterns' },
+        { title: 'Create React App', url: 'https://create-react-app.dev/', type: 'tool', description: 'React project setup' }
+      ],
+      'behavioral-interview': [
+        { title: 'STAR Method Guide', url: 'https://www.themuse.com/advice/star-interview-method', type: 'guide', description: 'How to use the STAR method' },
+        { title: 'Common Behavioral Questions', url: 'https://www.indeed.com/career-advice/interviewing/top-behavioral-interview-questions-and-answers', type: 'article', description: '50+ behavioral questions' },
+        { title: 'Behavioral Interview Course', url: 'https://www.udemy.com/course/behavioral-interview-guide/', type: 'course', description: 'Complete interview preparation' },
+        { title: 'Negotiation Tips', url: 'https://hbr.org/2021/01/15-rules-for-negotiating-a-job-offer', type: 'article', description: 'HBR negotiation guide' }
+      ]
+    };
+
+    const lessonKey = lesson?.title?.toLowerCase().replace(/[^a-z]/g, '-') || 'default';
+    return resources[lessonKey] || [
+      { title: 'MDN Web Docs', url: 'https://developer.mozilla.org/', type: 'documentation', description: 'Comprehensive web development documentation' },
+      { title: 'W3Schools', url: 'https://www.w3schools.com/', type: 'tutorial', description: 'Interactive tutorials and references' },
+      { title: 'GeeksforGeeks', url: 'https://www.geeksforgeeks.org/', type: 'documentation', description: 'Computer science resources' },
+      { title: 'LeetCode', url: 'https://leetcode.com/', type: 'practice', description: 'Practice coding problems' },
+      { title: 'YouTube Tutorials', url: 'https://www.youtube.com/', type: 'video', description: 'Search for video tutorials' }
+    ];
+  };
+
+  return (
+    <div className="dashboard">
+      <Sidebar onLogout={onLogout} user={user} />
+      <main className="content course-learning-content">
+        <Topbar username={user?.name || user?.username || 'Student'} onLogout={onLogout} />
+
+        <div className="course-learning-page">
+          {/* Course Header with Progress */}
+          <div className="course-learning-header">
+            <button 
+              className="btn-back-header" 
+              onClick={() => navigate('/student/my-courses')}
+            >
+              <i className="fas fa-arrow-left"></i> Back to My Courses
+            </button>
+            
+            <div className="course-header-info">
+              <h1 className="course-header-title">{course?.title || 'Course Title'}</h1>
+              <p className="course-header-subtitle">{course?.description || 'Course description'}</p>
+            </div>
+
+            <div className="course-progress-bar-container">
+              <div className="progress-bar-label">
+                <span>Overall Progress</span>
+                <span className="progress-percentage">{progressPercent}%</span>
+              </div>
+              <div className="course-progress-bar">
+                <div 
+                  className="course-progress-fill" 
+                  style={{ width: `${progressPercent}%` }}
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Learning Layout */}
+          <div className="learning-layout">
+            {/* Left Sidebar - Lesson Navigation */}
+            <aside className={`lesson-sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
+              <div className="lesson-sidebar-header">
+                <h3>
+                  <i className="fas fa-list-ol"></i>
+                  Course Lessons
+                </h3>
+                <button 
+                  className="btn-collapse"
+                  onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                >
+                  <i className={`fas fa-chevron-${sidebarCollapsed ? 'right' : 'left'}`}></i>
+                </button>
+              </div>
+              
+              {!sidebarCollapsed && (
+                <ul className="lesson-list">
+                  {lessons.map((lesson, index) => (
+                    <li
+                      key={lesson.id}
+                      className={`lesson-item ${
+                        currentLesson?.id === lesson.id ? 'active' : ''
+                      } ${lesson.is_locked ? 'locked' : ''} ${
+                        lesson.is_completed ? 'completed' : ''
+                      }`}
+                      onClick={() => handleLessonClick(lesson)}
+                    >
+                      <div className="lesson-item-icon">
+                        {lesson.is_completed ? (
+                          <i className="fas fa-check-circle"></i>
+                        ) : lesson.is_locked ? (
+                          <i className="fas fa-lock"></i>
+                        ) : (
+                          <span className="lesson-number">{index + 1}</span>
+                        )}
+                      </div>
+                      <div className="lesson-item-content">
+                        <span className="lesson-item-title">{lesson.title}</span>
+                        <span className="lesson-item-duration">
+                          {lesson.duration_minutes} min
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </aside>
+
+            {/* Right Content - Lesson Details */}
+            <div className="lesson-content-area">
+              {currentLesson ? (
+                <>
+                  {/* Lesson Header */}
+                  <div className="lesson-header">
+                    <div className="lesson-header-left">
+                      <h2 className="lesson-title">
+                        Lesson {currentLesson.order_index}: {currentLesson.title}
+                      </h2>
+                      {!currentLesson.is_completed && (
+                        <div className={`timer-display ${timer <= 60 ? 'warning' : ''}`}>
+                          <i className="fas fa-clock"></i>
+                          <span className="timer-text">
+                            {timer > 0 ? `Time remaining: ${formatTime(timer)}` : 'Timer Complete!'}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {currentLesson.is_completed && (
+                      <div className="lesson-completed-badge">
+                        <i className="fas fa-check-circle"></i>
+                        Completed
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Lesson Content */}
+                  <div className="lesson-content-card">
+                    <section className="lesson-section">
+                      <h3>
+                        <i className="fas fa-book-open"></i>
+                        Lesson Overview
+                      </h3>
+                      <div className="lesson-text">
+                        {lessonContent?.content || currentLesson.content}
+                      </div>
+                    </section>
+
+                    {lessonContent?.examples && (
+                      <section className="lesson-section">
+                        <h3>
+                          <i className="fas fa-lightbulb"></i>
+                          Real-World Examples
+                        </h3>
+                        <div className="lesson-text lesson-examples">
+                          {lessonContent.examples.split('\n').map((example, idx) => (
+                            <div key={idx} className="example-item">{example}</div>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                    {lessonContent?.code_snippet && (
+                      <section className="lesson-section">
+                        <h3>
+                          <i className="fas fa-code"></i>
+                          Code Example
+                        </h3>
+                        <pre className="code-block">
+                          <code>{lessonContent.code_snippet}</code>
+                        </pre>
+                      </section>
+                    )}
+
+                    {lessonContent?.practice_task && (
+                      <section className="lesson-section practice-section">
+                        <h3>
+                          <i className="fas fa-pencil-alt"></i>
+                          Practice Task
+                        </h3>
+                        <div className="practice-task-content">
+                          {lessonContent.practice_task.split('\n').map((task, idx) => (
+                            <div key={idx} className="task-item">{task}</div>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                    {/* Related Resources */}
+                    {getResourceLinks(currentLesson).length > 0 && (
+                      <section className="lesson-section resources-section">
+                        <h3>
+                          <i className="fas fa-external-link-alt"></i>
+                          Related Resources
+                        </h3>
+                        <ul className="resources-list">
+                          {getResourceLinks(currentLesson).map((resource, index) => (
+                            <li key={index} className="resource-item">
+                              <a 
+                                href={resource.url} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="resource-link"
+                              >
+                                <div className="resource-icon">
+                                  <i className={`fas fa-${
+                                    resource.type === 'video' ? 'play-circle' :
+                                    resource.type === 'documentation' ? 'file-alt' :
+                                    resource.type === 'tutorial' ? 'graduation-cap' :
+                                    resource.type === 'practice' ? 'tasks' :
+                                    resource.type === 'visualization' ? 'eye' :
+                                    resource.type === 'github' ? 'github' :
+                                    resource.type === 'blog' ? 'blog' :
+                                    resource.type === 'course' ? 'chalkboard-teacher' :
+                                    resource.type === 'book' ? 'book' :
+                                    resource.type === 'guide' ? 'compass' :
+                                    resource.type === 'tool' ? 'wrench' :
+                                    resource.type === 'article' ? 'newspaper' :
+                                    resource.type === 'challenge' ? 'trophy' :
+                                    'link'
+                                  }`}></i>
+                                </div>
+                                <div className="resource-info">
+                                  <span className="resource-title">{resource.title}</span>
+                                  {resource.description && (
+                                    <span className="resource-description">{resource.description}</span>
+                                  )}
+                                </div>
+                                <i className="fas fa-external-link-alt resource-arrow"></i>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="lesson-actions">
+                    <button
+                      className="btn-complete"
+                      onClick={handleCompleteLesson}
+                      disabled={!canComplete || completing || currentLesson.is_completed}
+                    >
+                      {completing ? (
+                        <>
+                          <i className="fas fa-spinner fa-spin"></i>
+                          Completing...
+                        </>
+                      ) : currentLesson.is_completed ? (
+                        <>
+                          <i className="fas fa-check-circle"></i>
+                          Completed
+                        </>
+                      ) : (
+                        <>
+                          <i className="fas fa-check"></i>
+                          Mark as Complete
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      className="btn-next"
+                      onClick={handleNextLesson}
+                      disabled={
+                        !currentLesson.is_completed ||
+                        !lessons.find(
+                          l => l.order_index === currentLesson.order_index + 1
+                        )
+                      }
+                    >
+                      Next Lesson
+                      <i className="fas fa-arrow-right"></i>
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="no-lesson-selected">
+                  <i className="fas fa-mouse-pointer"></i>
+                  <p>Select a lesson from the sidebar to begin learning</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default CourseLearning;

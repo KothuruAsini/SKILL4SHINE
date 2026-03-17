@@ -1,0 +1,338 @@
+/* =========================
+   SIDEBAR BASE - FIXED POSITION
+========================= */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 80px;
+  background: linear-gradient(180deg, #6316e7 0%, #5210c7 100%);
+  color: white;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease, box-shadow 0.3s ease;
+  z-index: 2000;
+  overflow-y: auto;
+  overflow-x: visible;
+  box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+}
+
+/* =========================
+   EXPANDED STATE - MOUSE HOVER
+========================= */
+.sidebar.expanded {
+  width: 280px;
+  padding: 25px 20px;
+}
+
+/* =========================
+   LOGO / HEADER
+========================= */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 30px;
+  flex-shrink: 0;
+  gap: 12px;
+  min-height: 30px;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar.expanded .logo {
+  opacity: 1;
+}
+
+/* =========================
+   SIDEBAR NAVIGATION
+========================= */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+/* =========================
+   SIDEBAR ITEM (NAVLINK)
+========================= */
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.8);
+  transition: all 0.3s ease;
+  position: relative;
+  white-space: nowrap;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.sidebar-item svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+/* Collapsed State - Center Items and Hide Text */
+.sidebar.collapsed .sidebar-item {
+  justify-content: center;
+  padding: 12px;
+}
+
+.sidebar.collapsed .item-text {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+/* Tooltip on Hover (Collapsed) */
+.sidebar.collapsed .sidebar-item::after {
+  content: attr(data-label);
+  position: fixed;
+  left: 90px;
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 3000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar.collapsed .sidebar-item:hover::after {
+  opacity: 1;
+}
+
+/* Expanded State - Show Text */
+.sidebar.expanded .item-text {
+  opacity: 1;
+}
+
+/* Expanded State - Additional Hover Effects */
+.sidebar.expanded .sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateX(6px);
+}
+
+/* Hover Effect - Light Background */
+.sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.sidebar-item:hover svg {
+  transform: scale(1.05);
+}
+
+/* Hover effect in collapsed state */
+.sidebar.collapsed .sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(1.1);
+}
+
+/* Active State - Highlighted */
+.sidebar-item.active {
+  background: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2), inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+.sidebar-item.active svg {
+  transform: scale(1.15);
+}
+
+.sidebar-item.active:hover {
+  background: rgba(255, 255, 255, 0.35);
+  transform: translateX(4px);
+}
+
+/* =========================
+   DROPDOWN MENU
+========================= */
+.sidebar-dropdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.dropdown-trigger {
+  justify-content: space-between;
+  position: relative;
+}
+
+.dropdown-trigger.open {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.chevron {
+  transition: transform 0.3s ease;
+  width: 18px;
+  height: 18px;
+}
+
+.chevron.rotate {
+  transform: rotate(90deg);
+}
+
+/* =========================
+   DROPDOWN MENU ITEMS
+========================= */
+.dropdown-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 8px;
+  border-left: 2px solid rgba(255, 255, 255, 0.2);
+  margin-left: 12px;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================
+   SIDEBAR SUB-ITEM
+========================= */
+.sidebar-sub-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.sidebar-sub-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transform: translateX(4px);
+}
+
+.sidebar-sub-item.active {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* =========================
+   LOGOUT BUTTON
+========================= */
+.logout {
+  margin-top: auto;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.sidebar.collapsed .logout {
+  justify-content: center;
+  padding: 12px;
+}
+
+.sidebar.collapsed .logout span {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+.sidebar.expanded .logout span {
+  opacity: 1;
+}
+
+.logout:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateX(4px);
+}
+
+.logout svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* =========================
+   SCROLLBAR STYLING
+========================= */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* =========================
+   GLOBAL LAYOUT - SIDEBAR EXPAND/COLLAPSE
+   Shifts all main content areas in sync with sidebar open/close.
+   Works via body.sidebar-expanded class toggled by Sidebar component.
+========================= */
+body.sidebar-expanded .content,
+body.sidebar-expanded .analytics-content {
+  margin-left: 280px;
+  width: calc(100% - 280px);
+  transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+/* Ensure collapsed state is always correct (overrides any CSS loading order issues) */
+body:not(.sidebar-expanded) .content,
+body:not(.sidebar-expanded) .analytics-content {
+  margin-left: 80px;
+  width: calc(100% - 80px);
+  transition: margin-left 0.3s ease, width 0.3s ease;
+}
+

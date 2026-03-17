@@ -1,0 +1,419 @@
+/* Profile-aligned Streak Calendar Styles */
+
+.streak-calendar-wrapper-dark {
+  width: 100%;
+  background: transparent;
+  border-radius: 8px;
+  padding: 0;
+  box-shadow: none;
+  color: #1a202c;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+/* Header */
+.streak-header-dark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 0 0 12px 0;
+  border-bottom: 1px solid #e2e8f0;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.streak-title-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.streak-icon-dark {
+  color: #667eea;
+  filter: none;
+}
+
+.streak-title-dark {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+.streak-year-dark {
+  font-size: 12px;
+  font-weight: 600;
+  color: #667eea;
+  background: #edf2ff;
+  padding: 6px 12px;
+  border-radius: 14px;
+  border: 1px solid #c7d2fe;
+}
+
+/* Metric Cards - Bold Style */
+.streak-metrics-dark {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 0;
+}
+
+.metric-card-dark {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e2e8f0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metric-card-dark:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+
+.metric-current {
+  border-left: 4px solid #667eea;
+}
+
+.metric-max {
+  border-left: 4px solid #f6ad55;
+}
+
+.metric-icon-wrapper {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #edf2ff;
+  flex-shrink: 0;
+}
+
+.metric-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-label-dark {
+  font-size: 11px;
+  font-weight: 700;
+  color: #718096;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.metric-value-dark {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a202c;
+  line-height: 1.1;
+}
+
+.metric-unit {
+  font-size: 13px;
+  font-weight: 500;
+  color: #718096;
+}
+
+/* Full Year Calendar Grid */
+.year-calendar-dark {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  border: none;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.calendar-loading-dark {
+  text-align: center;
+  padding: 32px 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.year-grid-dark {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+/* Month Card */
+.month-card-dark {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+}
+
+.month-header-dark {
+  text-align: center;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.month-name-dark {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4a5568;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* Month Grid */
+.month-grid-dark {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weekday-row-dark {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.weekday-dark {
+  font-size: 9px;
+  font-weight: 600;
+  color: #a0aec0;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.days-grid-dark {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+/* Day Cell */
+.day-cell-dark {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid #edf2f7;
+  position: relative;
+  cursor: default;
+  transition: all 0.2s ease;
+  font-size: 10px;
+  font-weight: 500;
+  color: #718096;
+  min-height: 22px;
+}
+
+.day-cell-dark.empty {
+  background: transparent;
+  border: none;
+}
+
+.day-cell-dark.visited {
+  background: #667eea;
+  color: #ffffff;
+  border: 1px solid rgba(102, 126, 234, 0.4);
+  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+}
+
+.day-cell-dark.consecutive {
+  background: #38b2ac;
+  color: #ffffff;
+  border: 1px solid rgba(56, 178, 172, 0.4);
+  box-shadow: 0 2px 6px rgba(56, 178, 172, 0.25);
+}
+
+.day-cell-dark.visited:hover,
+.day-cell-dark.consecutive:hover {
+  transform: scale(1.1);
+  z-index: 2;
+}
+
+.day-cell-dark.today {
+  box-shadow: inset 0 0 0 2px #f6ad55, 0 2px 6px rgba(246, 173, 85, 0.2);
+}
+
+.day-cell-dark.today.visited,
+.day-cell-dark.today.consecutive {
+  box-shadow: inset 0 0 0 2px #ffffff, 0 2px 6px rgba(255, 255, 255, 0.2);
+}
+
+.day-number-dark {
+  position: relative;
+  z-index: 1;
+}
+
+.visited-dot-dark {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, transparent 0%, rgba(255, 255, 255, 0.18) 100%);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* Legend */
+.calendar-legend-dark {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-start;
+  margin-top: 16px;
+  padding: 12px 0 0 0;
+  border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+  background: transparent;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+.legend-item-dark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #718096;
+}
+
+.legend-dot-dark {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+}
+
+.legend-visited {
+  background: #667eea;
+  border-color: rgba(102, 126, 234, 0.4);
+}
+
+.legend-consecutive {
+  background: #38b2ac;
+  border-color: rgba(56, 178, 172, 0.4);
+}
+
+.legend-today {
+  background: transparent;
+  border: 2px solid #f6ad55;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .year-grid-dark {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .year-grid-dark {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .streak-metrics-dark {
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+  
+  .metric-value-dark {
+    font-size: 22px;
+  }
+  
+  .streak-header-dark {
+    padding: 0 0 12px 0;
+  }
+  
+  .year-calendar-dark {
+    padding: 0;
+  }
+  
+  .calendar-legend-dark {
+    padding: 12px 0 0 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .year-grid-dark {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .streak-header-dark {
+    padding: 0 0 12px 0;
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .streak-metrics-dark {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 0;
+    margin-bottom: 20px;
+  }
+  
+  .month-card-dark {
+    padding: 10px;
+  }
+  
+  .day-cell-dark {
+    font-size: 9px;
+    min-height: 20px;
+  }
+  
+  .weekday-dark {
+    font-size: 8px;
+  }
+  
+  .month-name-dark {
+    font-size: 11px;
+  }
+  
+  .calendar-legend-dark {
+    gap: 12px;
+    padding: 12px 0 0 0;
+    justify-content: flex-start;
+  }
+  
+  .legend-item-dark {
+    font-size: 11px;
+  }
+  
+  .streak-title-dark {
+    font-size: 20px;
+  }
+  
+  .metric-card-dark {
+    padding: 14px;
+    gap: 12px;
+  }
+  
+  .metric-icon-wrapper {
+    width: 44px;
+    height: 44px;
+  }
+  
+  .metric-value-dark {
+    font-size: 22px;
+  }
+  
+  .metric-label-dark {
+    font-size: 10px;
+  }
+  
+  .year-calendar-dark {
+    padding: 0;
+  }
+}

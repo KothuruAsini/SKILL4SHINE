@@ -1,0 +1,158 @@
+.feedback-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+.feedback-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e5e7eb;
+}
+
+.feedback-card h2 {
+  margin: 0 0 8px 0;
+  font-size: 1.75rem;
+  color: #0f172a;
+}
+
+.feedback-card p {
+  margin: 0 0 20px 0;
+  color: #475569;
+}
+
+.stars-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.star-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  transition: transform 0.15s ease;
+}
+
+.star-btn:hover {
+  transform: scale(1.1);
+}
+
+.feedback-card textarea {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.95rem;
+  resize: none;
+  margin-bottom: 16px;
+}
+
+.submit-feedback {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit-feedback:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.comment-hint {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: -6px 0 10px 0;
+}
+
+.feedback-error {
+  color: #dc2626;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.feedback-success {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf3;
+  color: #047857;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: successPop 0.35s ease;
+}
+
+.feedback-success-only {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #ecfdf3;
+  color: #047857;
+  font-weight: 600;
+  animation: successPop 0.35s ease;
+}
+
+.feedback-success-only p {
+  margin: 0;
+}
+
+.success-lottie {
+  width: 250px;
+  height: 250px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-lottie svg {
+  width: 250px !important;
+  height: 250px !important;
+}
+
+.success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #10b981;
+  animation: successPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes successPop {
+  from {
+    transform: scale(0.96);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes successPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@media (max-width: 768px) {
+  .feedback-card {
+    padding: 24px;
+  }
+}

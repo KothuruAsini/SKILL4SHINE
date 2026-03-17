@@ -1,0 +1,465 @@
+/* ============================================================================
+   STREAK DEMO PAGE STYLES
+   ============================================================================ */
+
+.streak-demo-page {
+  width: 100%;
+  background: linear-gradient(135deg, #0a0e17 0%, #0f1419 100%);
+  color: #e8eef5;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+/* ============================================================================
+   HEADER
+   ============================================================================ */
+
+.demo-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  border-bottom: 2px solid rgba(255, 107, 107, 0.2);
+  padding-bottom: 2rem;
+}
+
+.demo-header-content h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin: 0 0 0.5rem 0;
+  background: linear-gradient(135deg, #ff6b6b, #ffa502);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+}
+
+.demo-header-content p {
+  font-size: 1.1rem;
+  color: #a8b5c9;
+  margin: 0;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================================================
+   CONTROL PANEL
+   ============================================================================ */
+
+.demo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  gap: 2rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(26, 31, 46, 0.5), rgba(22, 25, 45, 0.5));
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 107, 107, 0.1);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Tabs */
+.control-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 0.25rem;
+}
+
+.tab {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  border: none;
+  color: #a8b5c9;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  font-size: 0.95rem;
+  letter-spacing: 0.3px;
+}
+
+.tab:hover {
+  color: #f0f6ff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab.active {
+  background: linear-gradient(135deg, #ff6b6b, #ff4757);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.25);
+}
+
+/* Buttons */
+.control-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  font-size: 0.9rem;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ff6b6b, #ff4757);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.25);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 8px 20px rgba(255, 107, 107, 0.35);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f0f6ff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 165, 2, 0.15);
+  border-color: rgba(255, 165, 2, 0.3);
+  color: #ffa502;
+}
+
+.btn-danger {
+  background: rgba(255, 107, 107, 0.2);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 107, 107, 0.3);
+}
+
+.btn-danger:hover {
+  background: rgba(255, 107, 107, 0.3);
+  border-color: rgba(255, 107, 107, 0.5);
+}
+
+/* ============================================================================
+   CONTENT AREA
+   ============================================================================ */
+
+.demo-content {
+  margin-bottom: 2rem;
+}
+
+.demo-section {
+  animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Component Wrapper */
+.demo-component-wrapper {
+  background: linear-gradient(135deg, rgba(15, 20, 25, 0.8), rgba(26, 31, 46, 0.8));
+  border: 1px solid rgba(255, 107, 107, 0.1);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  overflow-x: auto;
+}
+
+/* ============================================================================
+   INFO CARDS GRID
+   ============================================================================ */
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.info-card {
+  background: linear-gradient(135deg, rgba(26, 31, 46, 0.6), rgba(22, 25, 45, 0.6));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.info-card:hover {
+  border-color: rgba(255, 107, 107, 0.2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  transform: translateY(-4px);
+}
+
+.info-card h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 1rem 0;
+  color: #f0f6ff;
+  letter-spacing: -0.3px;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.stat-item:last-child {
+  border-bottom: none;
+}
+
+.stat-item .label {
+  color: #7a8a9f;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.stat-item .value {
+  color: #ff6b6b;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.feature-list li {
+  color: #a8b5c9;
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0.2px;
+}
+
+.code-block {
+  background: rgba(0, 0, 0, 0.4);
+  color: #27ae60;
+  padding: 1rem;
+  border-radius: 6px;
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-size: 0.85rem;
+  overflow-x: auto;
+  border: 1px solid rgba(39, 174, 96, 0.2);
+  display: block;
+  line-height: 1.5;
+}
+
+/* Color Swatches */
+.color-swatch {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-radius: 6px;
+  margin: 0.5rem 0;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.color-swatch span {
+  color: #a8b5c9;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.color-swatch.active span {
+  color: #f0f6ff;
+}
+
+/* ============================================================================
+   CODE EXAMPLES
+   ============================================================================ */
+
+.code-example {
+  background: linear-gradient(135deg, rgba(26, 31, 46, 0.6), rgba(22, 25, 45, 0.6));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.code-example h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 1rem 0;
+  color: #f0f6ff;
+}
+
+.code-example pre {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 1.25rem;
+  overflow-x: auto;
+  margin: 0;
+}
+
+.code-example code {
+  font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+  font-size: 0.85rem;
+  color: #a8f0a8;
+  line-height: 1.6;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================================================
+   FOOTER
+   ============================================================================ */
+
+.demo-footer {
+  background: linear-gradient(135deg, rgba(26, 31, 46, 0.6), rgba(22, 25, 45, 0.6));
+  border: 1px solid rgba(255, 107, 107, 0.15);
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.footer-content h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 1rem 0;
+  background: linear-gradient(135deg, #ff6b6b, #ffa502);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.footer-content p {
+  color: #a8b5c9;
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+}
+
+.footer-content strong {
+  color: #f0f6ff;
+}
+
+/* ============================================================================
+   RESPONSIVE DESIGN
+   ============================================================================ */
+
+@media (max-width: 1024px) {
+  .demo-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .control-buttons {
+    width: 100%;
+  }
+
+  .btn {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
+@media (max-width: 768px) {
+  .streak-demo-page {
+    padding: 1rem;
+  }
+
+  .demo-header-content h1 {
+    font-size: 1.8rem;
+  }
+
+  .demo-header-content p {
+    font-size: 0.95rem;
+  }
+
+  .control-tabs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-component-wrapper {
+    padding: 1rem;
+  }
+
+  .code-example {
+    padding: 1rem;
+  }
+
+  .code-example code {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .demo-header-content h1 {
+    font-size: 1.5rem;
+  }
+
+  .control-tabs {
+    gap: 0.25rem;
+  }
+
+  .tab {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.7rem;
+  }
+
+  .btn {
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .info-card {
+    padding: 1rem;
+  }
+
+  .info-card h3 {
+    font-size: 1rem;
+  }
+
+  .stat-item .label {
+    font-size: 0.8rem;
+  }
+
+  .stat-item .value {
+    font-size: 0.95rem;
+  }
+}
